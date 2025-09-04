@@ -37,6 +37,8 @@ class warehouse(Structure): #limit of warehouses=3
     
     def RemoveSecondaryWarehouse(self,Warehouse): self.sec_wareh_chain.remove(Warehouse)
 
+    def DisplayList(self):print(f"Secondary Warehouses supplied by {self.name}: ");[print(f"- {SecWare.name}")for SecWare in self.sec_wareh_chain] if self.sec_wareh_chain else print("- None")
+
 class SecondaryWarehouse(Structure):    #limit of Secondary warehouses per principal Warehouse=5
     def __init__(self,name,location,capacity,inventory,manager,supplied_by, time):
         super().__init__(name,location,capacity,inventory)
@@ -60,10 +62,11 @@ class SecondaryWarehouse(Structure):    #limit of Secondary warehouses per princ
         else: print("Limit of Stores reached for this Secondary Warehouse")
     
     def WithdrawInventory(self, amount): return super().WithdrawInventory(amount)
-    
-    def RemoveStore(self,Store): self.StoreChain.remove(Store)
-    
 
+    def RemoveStore(self,Store): self.StoreChain.remove(Store)
+
+    def DisplayList(self):print(f"Stores supplied by {self.name}: ");[print(f"- {Store.name}") for Store in self.StoreChain] if self.StoreChain else print("- None")
+    
 class Store(Structure): #Limit of stores per Secondary warehouse=15
     def __init__(self,name,location,capacity,inventory,manager,supplied_by,store_type,time):
         super().__init__(name,location,capacity,inventory)
@@ -116,6 +119,9 @@ def Warehouse1And2SubMenu(Warehouses,StructureType): #optimize menu for Warehous
             choice=int(input("Choose an option: ").strip())
             match choice:
                 case 1:CreateWarehouse(Warehouses) if StructureType=="Warehouse" else CreateSecondaryWareHouse(Warehouses)
+                case 2: 
+                    if StructureType=="Warehouse":print("List of Principal Warehouses");[print(f"- {Warehouse.name}") for Warehouse in Warehouses] if Warehouses else print("- None")
+                    else: DisplayList(Warehouses,"Secondary Warehouse")
                 case 3: DisplayInfo(Warehouses,StructureType)
                 case 4: Delete(Warehouses,StructureType)
                 case 6: print("\nReturning to Main Menu"); break
@@ -131,6 +137,7 @@ def StoreSubMenu(Warehouse): #Menu for Stores
             choice=int(input("Choose an option: ").strip())
             match choice:
                 case 1: CreateStore(Warehouse)
+                case 2: DisplayList(Warehouse,"Store")
                 case 3: DisplayInfo(Warehouse,"Store")
                 case 4: Delete(Warehouse,"Store")
                 case 6: print("\nReturning to Main Menu"); break
@@ -266,6 +273,16 @@ def DisplayInfo(Warehouses,structure_type): #Also allows versatility with all st
         if structure:=Search(name,Warehouses,structure_type):structure.DisplayInfo(); break
         else: print(f"\nNo {structure_type} found with the name '{name}' ({structure_type} might not exist).")
 
+def DisplayList(Warehouses,StructureType):
+    filler="Warehouse" if StructureType=="Secondary Warehouse" else "Secondary Warehouse"
+    add="Principal" if StructureType=="Secondary Warehouse" else ""
+    while True:
+        name=CancelInput(f"enter the name of the {add} {filler} to view it's chain of supply: ")
+        if name=="cancel":return 
+        if structure:=Search(name,Warehouses,filler):structure.DisplayList(); return
+        else: print(f"{name} was not found (this {filler} it might not exist)")
+        
+    
 def CancelInput(message): #Allows the user to go back in case of selecting an option bc of an incident or regret
     response=input(message).lower().strip()
     if response=="cancel":return "cancel"
@@ -300,7 +317,7 @@ def CheckString(Examine): #Validates strings that are not prompted as Structures
             return False
     return True
 
-def Search(name,structures,StructureType): #Versatile Function that allows to search all functions //made to replace distinct search functions
+def Search(name,structures,StructureType): #Versatile Function that allows to search all structures //made to replace distinct search functions
     for warehouse in structures:
         if StructureType=="Warehouse":
             if warehouse.name==name.capitalize(): return warehouse
