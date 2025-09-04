@@ -33,11 +33,9 @@ class warehouse(Structure): #limit of warehouses=3
         if len(self.sec_wareh_chain)<5: self.sec_wareh_chain.add(SecondaryWarehouse)
         else: print("Limit of Secondary Warehouses reached for this Warehouse")
     
-    def WithdrawInventory(self, amount):
-        return super().WithdrawInventory(amount)
+    def WithdrawInventory(self, amount): return super().WithdrawInventory(amount)
     
-    def RemoveSecondaryWarehouse(self,Warehouse):
-        self.sec_wareh_chain.remove(Warehouse)
+    def RemoveSecondaryWarehouse(self,Warehouse): self.sec_wareh_chain.remove(Warehouse)
 
 class SecondaryWarehouse(Structure):    #limit of Secondary warehouses per principal Warehouse=5
     def __init__(self,name,location,capacity,inventory,manager,supplied_by, time):
@@ -61,11 +59,9 @@ class SecondaryWarehouse(Structure):    #limit of Secondary warehouses per princ
         if len(self.StoreChain)<15: self.StoreChain.add(Store)
         else: print("Limit of Stores reached for this Secondary Warehouse")
     
-    def WithdrawInventory(self, amount):
-        return super().WithdrawInventory(amount)
+    def WithdrawInventory(self, amount): return super().WithdrawInventory(amount)
     
-    def RemoveStore(self,Store):
-        self.StoreChain.remove(Store)
+    def RemoveStore(self,Store): self.StoreChain.remove(Store)
     
 
 class Store(Structure): #Limit of stores per Secondary warehouse=15
@@ -86,8 +82,7 @@ class Store(Structure): #Limit of stores per Secondary warehouse=15
         print(f"Manager: {self.manager}")
         print("--------------------------")
         
-    def WithdrawInventory(self, amount): 
-        return super().WithdrawInventory(amount)
+    def WithdrawInventory(self, amount): return super().WithdrawInventory(amount)
 
 def main():
     PrincipalWarehouses=set() # set of principal warehouses in Gotham City, max limit=3 
@@ -148,9 +143,7 @@ def Createstructure(StructureType,Warehouses): #function to super class to be ab
         name=CancelInput(f"\nEnter the Name of the {StructureType}: ")
         if name=="cancel": print("\nReturning to Main Menu");return
         if not NameCheck(name):continue
-        if StructureType=="Warehouse":structure=SearchWarehouse(name,Warehouses)
-        elif StructureType=="Secondary Warehouse":structure=Search2dWarehouse(name,Warehouses)
-        else: structure=SearchStore(name,Warehouses)
+        structure=Search(name,Warehouses,StructureType)
         if structure: 
             print(f"\nThere is already a {StructureType} with the name '{name}' in the chain of commerce, We encourage you to use another name")
             continue
@@ -192,7 +185,7 @@ def CreateWarehouse(Warehouses):
     print("\nWelcome to Gotham City's Warehouse Registration Portal!")
     print("\nYou can type 'cancel' at any prompt to exit the registration process.")
     structure=Createstructure("Warehouse",Warehouses) #Calls the Super class function 
-    if not structure: return #means the user decided to cancel the operation which will make "Create structure" return none and exit
+    if not structure: return #means the user decided to cancel the operation which made "Create structure" return none and exit
 
     while True:
         owner=CancelInput("\nEnter the Owner of the Warehouse: ")
@@ -202,20 +195,19 @@ def CreateWarehouse(Warehouses):
 
     Warehouses.add(warehouse(structure.name,structure.location,structure.capacity,structure.inventory,owner)) #Adding new warehouse to the Set
 
-def AskTosearch(Warehouses,StructureType): #isolated lines that allow to be reusable in other parts of the program 
-    filler="Principal Warehouse" if StructureType=="Secondary Warehouse" else "Secondary Warehouse" 
+def AskTosearch(Warehouses,StructureType): #isolated lines that allow to be reusable in other parts of the program
+    filler="Secondary Warehouse" if StructureType=="Warehouse" else "Store"
     while True:
-        name=CancelInput(f"\nEnter the {filler}'s name that will supply the Items to the new {StructureType}: ")
+        name=CancelInput(f"\nEnter the {StructureType}'s name that will supply the Items to the new {filler}: ")
         if name=="cancel": return None
-        structure=SearchWarehouse(name,Warehouses) if StructureType=="Secondary Warehouse" else Search2dWarehouse(name,Warehouses)
-        if not structure: print(f"\nThe {StructureType} '{name}' was not found (Might not exist, please create it)")
-        else: return structure
-
+        if structure:=Search(name,Warehouses,StructureType):return structure
+        else: print(f"\nThe {StructureType} '{name}' was not found (Might not exist, please create it)")
+         
 def CreateSecondaryWareHouse(Warehouses): 
     if len(Warehouses)==0:
             print("\nNo Principal Warehouses exist. Please create a Principal Warehouse first.")
             return
-    Warehouse=AskTosearch(Warehouses,"Secondary Warehouse") #Calss the function to Look for the main Warehouse
+    Warehouse=AskTosearch(Warehouses,"Warehouse") #Calss the function to Look for the main Warehouse
     if not Warehouse:return 
     if len(Warehouse.sec_wareh_chain)==5:
         print("\nLimit of 5 Secondary Warehouses reached in Gotham City. Cannot add more Secondary Warehouses.")
@@ -230,7 +222,7 @@ def CreateSecondaryWareHouse(Warehouses):
     Warehouse.AddSecondaryWarehouse(newSecondaryWarehouse) #Adds secondary warehouse to its corresponding set 
     
 def CreateStore(Warehouses):
-    SecWarehouse=AskTosearch(Warehouses,"Store") #Calls the function to look for the main secondary warehouse
+    SecWarehouse=AskTosearch(Warehouses,"Secondary Warehouse") #Calls the function to look for the main secondary warehouse
     if not SecWarehouse:return
     if len(SecWarehouse.StoreChain)==15:
         print(f"\nLimit of 15 Stores reached in in the Secondary Warehouse '{SecWarehouse.name}'. Cannot add more Stores.")
@@ -256,25 +248,22 @@ def Delete(Warehouses,StructureType): #optimized function that allows to be used
     print("Deletion Process: You can type 'cancel' at any prompt to exit the deletion process.")
     while True:
         name=CancelInput(f"\nEnter the name of the {StructureType} you wish to remove: ")
-        if name=="cancel": print("\nReturning to Main Menu"); return
-        SuccessMessage=f"\nThe {StructureType} of name '{name}' was succesfully removed";       Success=False
+        if name=="cancel": print("\nReturning to Main Menu"); return     
+        Success=False
         if StructureType=="Warehouse": 
-            if structure:=SearchWarehouse(name,Warehouses): Warehouses.remove(structure); Success=True
+            if structure:=Search(name,Warehouses,"Warehouse"): Warehouses.remove(structure); Success=True
         elif StructureType=="Secondary Warehouse": 
-            if structure:=Search2dWarehouse(name,Warehouses): structure.supplied_by.RemoveSecondaryWarehouse(structure);Success=True
+            if structure:=Search(name,Warehouses,"Secondary Warehouse"): structure.supplied_by.RemoveSecondaryWarehouse(structure);Success=True
         else: 
-            if structure:=SearchStore(name,Warehouses): structure.supplied_by.RemoveStore(structure);Success=True
-        if Success:print(SuccessMessage); return
+            if structure:=Search(name,Warehouses,"Store"): structure.supplied_by.RemoveStore(structure);Success=True
+        if Success:print(f"\nThe {StructureType} of name '{name}' was succesfully removed"); return
         else:print(f"\nNo {StructureType} found with the name '{name}' ({StructureType} Might not exist)."); continue
-        
+    
 def DisplayInfo(Warehouses,structure_type): #Also allows versatility with all structures
     while True:
         name=CancelInput(f"\nEnter the name of the {structure_type} you wish to view: ")
         if name=="cancel": print("\nReturning to Main Menu"); return
-        if structure_type=="Warehouse": structure=SearchWarehouse(name,Warehouses) if len(Warehouses)>0 else print("No principal warehouses exist")
-        elif structure_type=="Secondary Warehouse": structure=Search2dWarehouse(name,Warehouses)
-        else: structure=SearchStore(name,Warehouses)
-        if structure: structure.DisplayInfo(); break
+        if structure:=Search(name,Warehouses,structure_type):structure.DisplayInfo(); break
         else: print(f"\nNo {structure_type} found with the name '{name}' ({structure_type} might not exist).")
 
 def CancelInput(message): #Allows the user to go back in case of selecting an option bc of an incident or regret
@@ -311,25 +300,17 @@ def CheckString(Examine): #Validates strings that are not prompted as Structures
             return False
     return True
 
-def SearchWarehouse(name,Warehouses): #only looks for Main Warehouses
-    for warehouse in Warehouses:
-        if name.capitalize()==warehouse.name:
-            return warehouse
-    return None
-
-def Search2dWarehouse(name,Warehouses): #Only looks for Secondary Warehouses
-    for warehouse in Warehouses:
-        for secWarehouse in warehouse.sec_wareh_chain:
-            if name.capitalize()==secWarehouse.name:
-                return secWarehouse
-    return None
-
-def SearchStore(name,Warehouses): #Only loooks for stores
-    for warehouse in Warehouses:
-        for secWarehouse in warehouse.sec_wareh_chain:
-            for store in secWarehouse.StoreChain:
-                if name.capitalize()==store.name:
-                    return store
+def Search(name,structures,StructureType): #Versatile Function that allows to search all functions //made to replace distinct search functions
+    for warehouse in structures:
+        if StructureType=="Warehouse":
+            if warehouse.name==name.capitalize(): return warehouse
+        elif StructureType=="Secondary Warehouse" or StructureType=="Store":
+            for SecWarehouse in warehouse.sec_wareh_chain:
+                if StructureType=="Secondary Warehouse":
+                    if SecWarehouse.name==name.capitalize():return SecWarehouse
+                if StructureType=="Store":
+                    for Store in SecWarehouse.StoreChain:
+                        if name.capitalize()==Store.name:return Store
     return None
 
 if __name__=="__main__":
