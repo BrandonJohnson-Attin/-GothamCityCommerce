@@ -13,6 +13,13 @@ class Structure: #Base Class for all structure
     def WithdrawInventory(self,amount):
         if amount<=self.inventory:self.inventory-=amount; return True
         else: return False
+    
+    def Deposit(self,amount):
+        if (self.inventory+amount)<=self.capacity:self.inventory+=amount; return self.inventory
+        else: 
+            diff=self.capacity-self.inventory
+            self.inventory+=diff
+            return (amount-diff)
 
 class warehouse(Structure): #limit of warehouses=3
     def __init__(self,name,location,capacity,inventory,owner=None):
@@ -34,6 +41,8 @@ class warehouse(Structure): #limit of warehouses=3
         else: print("Limit of Secondary Warehouses reached for this Warehouse")
     
     def WithdrawInventory(self, amount): return super().WithdrawInventory(amount)
+
+    def Deposit(self,amount):return super().Deposit(amount)
     
     def RemoveSecondaryWarehouse(self,Warehouse): self.sec_wareh_chain.remove(Warehouse)
 
@@ -63,17 +72,31 @@ class SecondaryWarehouse(Structure):    #limit of Secondary warehouses per princ
     
     def WithdrawInventory(self, amount): return super().WithdrawInventory(amount)
 
+    def Deposit(self,amount):return super().Deposit(amount)
+
+    def Restock(self):
+        restock=self.capacity-self.inventory
+        if self.supplied_by.WithdrawInventory(restock): 
+            self.supplied_by.WithdrawInventory(restock)
+            self.Deposit(restock)
+        else:
+            self.Deposit(self.supplied_by.inventory)
+            self.supplied_by.WitdrawInventory(self.supplied_by.inventory)
+
+
     def RemoveStore(self,Store): self.StoreChain.remove(Store)
 
     def DisplayList(self):print(f"Stores supplied by {self.name}: ");[print(f"- {Store.name}") for Store in self.StoreChain] if self.StoreChain else print("- None")
     
 class Store(Structure): #Limit of stores per Secondary warehouse=15
-    def __init__(self,name,location,capacity,inventory,manager,supplied_by,store_type,time):
+    def __init__(self,name,location,capacity,inventory,manager,supplied_by,store_type,time,ShipTime):
         super().__init__(name,location,capacity,inventory)
         self.manager=manager
         self.supplied_by=supplied_by
         self.store_type=store_type
         self.time=time #time taken to receive supplies from secondary warehouse
+        self.ShipTime=ShipTime
+        self.sells=0
 
     def DisplayInfo(self):
         print("------- Store Info -------")
@@ -86,6 +109,18 @@ class Store(Structure): #Limit of stores per Secondary warehouse=15
         print("--------------------------")
         
     def WithdrawInventory(self, amount): return super().WithdrawInventory(amount)
+
+    def Deposit(self,amount):return super().Deposit(amount)
+
+    def Restock(self):
+        restock=self.capacity-self.inventory
+        if self.supplied_by.WithdrawInventory(restock): 
+            self.supplied_by.WithdrawInventory(restock)
+            self.Deposit(restock)
+        else:
+            self.Deposit(self.supplied_by.inventory)
+            self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
+        self.supplied_by.Restock()
 
 def main():
     PrincipalWarehouses=set() # set of principal warehouses in Gotham City, max limit=3 
@@ -115,7 +150,7 @@ def Warehouse1And2SubMenu(Warehouses,StructureType): #optimize menu for Warehous
     message="in main Warehouse" if StructureType=="Secondary Warehouse" else ""
     while True:
         try:
-            print(f"\n{StructureType} Menu:\n1. Create {StructureType} \n2. Display {StructureType} List {message}\n3. Display a determined {StructureType} info\n4. Delete {StructureType}\n6. Return to Main Menu")
+            print(f"\n{StructureType} Menu:\n1. Create {StructureType} \n2. Display {StructureType} List {message}\n3. Display a determined {StructureType} info\n4. Delete {StructureType}\n5. Return to Main Menu")
             choice=int(input("Choose an option: ").strip())
             match choice:
                 case 1:CreateWarehouse(Warehouses) if StructureType=="Warehouse" else CreateSecondaryWareHouse(Warehouses)
@@ -124,7 +159,7 @@ def Warehouse1And2SubMenu(Warehouses,StructureType): #optimize menu for Warehous
                     else: DisplayList(Warehouses,"Secondary Warehouse")
                 case 3: DisplayInfo(Warehouses,StructureType)
                 case 4: Delete(Warehouses,StructureType)
-                case 6: print("\nReturning to Main Menu"); break
+                case 5: print("\nReturning to Main Menu"); break
         except ValueError:
             print("\nInvalid input. Please enter a number corresponding to the options.")
             continue
@@ -145,7 +180,7 @@ def StoreSubMenu(Warehouse): #Menu for Stores
             print("\nInvalid input. Please enter a number corresponding to the options.")
             continue
 
-def Createstructure(StructureType,Warehouses): #function to super class to be able to use in all derived structures without needing to repeat code
+def Createstructure(StructureType,Warehouses,supplier=None): #function to super class to be able to use in all derived structures without needing to repeat code
     while True:
         name=CancelInput(f"\nEnter the Name of the {StructureType}: ")
         if name=="cancel": print("\nReturning to Main Menu");return
@@ -166,6 +201,7 @@ def Createstructure(StructureType,Warehouses): #function to super class to be ab
         capacity=CancelInputInt("Input will also be considered as current inventory: ")
         if capacity==-1: print("\nReturning to Main Menu");return
         elif capacity==None: continue
+        elif supplier!=None and supplier.capacity<=capacity: print(f"The capacity of the new {StructureType} must be smaller than it's supplier '{supplier.name}'")
         else: break
     return Structure(name,Location,capacity,capacity)
 
@@ -220,7 +256,7 @@ def CreateSecondaryWareHouse(Warehouses):
         print("\nLimit of 5 Secondary Warehouses reached in Gotham City. Cannot add more Secondary Warehouses.")
         return
     
-    structure=Createstructure("Secondary Warehouse",Warehouses)
+    structure=Createstructure("Secondary Warehouse",Warehouses,Warehouse)
     if not structure: return
     manager,time=AskField("Secondary Warehouse") #After calling Super Class, calls Askfield to get the manager and time needed for initialization
     if not manager or not time: return
@@ -237,7 +273,7 @@ def CreateStore(Warehouses):
     print("\nWelcome to Gotham City's Store Registration Portal!")
     print("\nYou can type 'cancel' at any prompt to exit the registration process.")
 
-    structure=Createstructure("Store",Warehouses)
+    structure=Createstructure("Store",Warehouses,SecWarehouse)
     if not structure: return
     manager,time=AskField("Store")
     if not manager or not time: return
@@ -248,7 +284,12 @@ def CreateStore(Warehouses):
         elif not CheckString(store_type): continue
         else: store_type=store_type.capitalize(); break
 
-    newStore=Store(structure.name,structure.location,structure.capacity,structure.inventory,manager,SecWarehouse,store_type,time)
+    while True:
+        ShipTime=CancelInputInt("\nEnter the shippping time of the store: ")
+        if ShipTime==-1:print("\nReturning to Main Menu"); return
+        else: break
+
+    newStore=Store(structure.name,structure.location,structure.capacity,structure.inventory,manager,SecWarehouse,store_type,time,ShipTime)
     SecWarehouse.AddStore(newStore) #Adds the new store to its corresponding set
 
 def Delete(Warehouses,StructureType): #optimized function that allows to be used in all structures
@@ -270,7 +311,7 @@ def DisplayInfo(Warehouses,structure_type): #Also allows versatility with all st
     while True:
         name=CancelInput(f"\nEnter the name of the {structure_type} you wish to view: ")
         if name=="cancel": print("\nReturning to Main Menu"); return
-        if structure:=Search(name,Warehouses,structure_type):structure.DisplayInfo(); break
+        if structure:=Search(name,Warehouses,structure_type):amount=structure.WithdrawInventory(1); print(amount);structure.DisplayInfo(); break
         else: print(f"\nNo {structure_type} found with the name '{name}' ({structure_type} might not exist).")
 
 def DisplayList(Warehouses,StructureType):
@@ -281,8 +322,47 @@ def DisplayList(Warehouses,StructureType):
         if name=="cancel":return 
         if structure:=Search(name,Warehouses,filler):structure.DisplayList(); return
         else: print(f"{name} was not found (this {filler} it might not exist)")
-        
-    
+
+def Buy(Warehouses):
+    print("Ordering settings...")
+    while True:
+        city=CancelInput("\nEnter the city in which you'd like to receive the order")
+        if city=="cancel":return 
+        else: city=city.capitalize(); break
+
+    while True:
+        amount=CancelInputInt("\nEnter the amount of lego pieces you want to buy")
+        if amount==-1:return None
+        else:break
+    Example=Store("example","Gotham",5,10,"Brandon",None,"Shawaza",1000000,1000000)
+    stores={"Best2ndCityChoice":Example,"Best2ndChoice":Example, "B2CC":10000000,     "B2C":10000000,
+            "Best3rdCityChoice":Example,"Best3rdChoice":Example, "B3CC":10000000,     "B3C":10000000}
+    BestCityStore=None;       BestStore=Example 
+    for warehouse in Warehouses:
+        for secWare in warehouse.sec_wareh_chain:
+            for store in secWare.StoreChain:
+                if store.ShipTime<BestStore.ShipTime and store.inventory>=amount:BestStore=store;        
+                if city==store.city and store.inventory>=amount :BestCityStore=store
+                SecChoiceInv=store.inventory+store.supplied_by.inventory
+                if city==store.city and SecChoiceInv>=amount and store.time<stores["B2CC"]: stores["Best2ndCityChoice"]=store;    stores["B2CC"]=store.time
+                if SecChoiceInv>=amount and (store.time+store.ShipTime)<stores["Best2ndChoice"].time:
+                    stores["Best2ndChoice"]=store 
+                    stores["B2C"]=store.time+store.ShipTime
+                ThirdChoiceInv=store.inventory+store.supplied_by.inventory+store.supplied_by.supplied_by.inventory
+                ThirdChoiceTime=(store.time+store.supplied_by.time+store.supplied_by.supplied_by.time)
+                if store.city==city and ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3CC"]: 
+                    stores["Best3rdCityChoice"]=store
+                    stores["B3CC"]=ThirdChoiceTime
+                if ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3C"]: 
+                    stores["Best3rdChoice"]=store
+                    stores["B3C"]=ThirdChoiceTime
+    WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount)
+
+def WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount):
+    if BestCityStore!=None:
+        BestCityStore.WithdrawInventory(amount); BestCityStore.Restock()
+        print(f"The store {BestCityStore.name} has sold {amount} pieces of lego in it's own city, Shipping time = 0")
+          
 def CancelInput(message): #Allows the user to go back in case of selecting an option bc of an incident or regret
     response=input(message).lower().strip()
     if response=="cancel":return "cancel"
