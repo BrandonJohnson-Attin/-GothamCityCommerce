@@ -75,14 +75,15 @@ class SecondaryWarehouse(Structure):    #limit of Secondary warehouses per princ
     def Deposit(self,amount):return super().Deposit(amount)
 
     def Restock(self):
-        restock=self.capacity-self.inventory
-        if self.supplied_by.WithdrawInventory(restock): 
-            self.supplied_by.WithdrawInventory(restock)
-            self.Deposit(restock)
-        else:
-            self.Deposit(self.supplied_by.inventory)
-            self.supplied_by.WitdrawInventory(self.supplied_by.inventory)
-
+        for i in range(2):
+            if self.supplied_by.capacity>self.supplied_by.inventory:self.supplied_by.Restock()
+            if self.capacity>self.inventory:
+                restock=self.capacity-self.inventory
+                if self.supplied_by.WithdrawInventory(restock):self.Deposit(restock)
+                else:
+                    self.Deposit(self.supplied_by.inventory)
+                    self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
+            i+=1
 
     def RemoveStore(self,Store): self.StoreChain.remove(Store)
 
@@ -113,14 +114,15 @@ class Store(Structure): #Limit of stores per Secondary warehouse=15
     def Deposit(self,amount):return super().Deposit(amount)
 
     def Restock(self):
-        restock=self.capacity-self.inventory
-        if self.supplied_by.WithdrawInventory(restock): 
-            self.supplied_by.WithdrawInventory(restock)
-            self.Deposit(restock)
-        else:
-            self.Deposit(self.supplied_by.inventory)
-            self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
-        self.supplied_by.Restock()
+        for i in range(2):
+            if self.supplied_by.capacity>self.supplied_by.inventory:self.supplied_by.Restock()
+            if self.capacity>self.inventory:
+                restock=self.capacity-self.inventory
+                if self.supplied_by.WithdrawInventory(restock):self.Deposit(restock)
+                else:
+                    self.Deposit(self.supplied_by.inventory)
+                    self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
+            i+=1
 
 def main():
     PrincipalWarehouses=set() # set of principal warehouses in Gotham City, max limit=3 
