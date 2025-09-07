@@ -20,17 +20,6 @@ class Structure: #Base Class for all structure
             diff=self.capacity-self.inventory
             self.inventory+=diff
             return (amount-diff)
-    #Restock method works only for Secondary Warehouse and Store classes, Principal warehouse was excluded as it does not have anywhere else to get supplies from    
-    def Restock(self):
-        for i in range(2):
-            if self.supplied_by.capacity>self.supplied_by.inventory:self.supplied_by.Restock()
-            if self.capacity>self.inventory:
-                restock=self.capacity-self.inventory
-                if self.supplied_by.WithdrawInventory(restock):self.Deposit(restock)
-                else:
-                    self.Deposit(self.supplied_by.inventory)
-                    self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
-            i+=1
 
 class warehouse(Structure): #limit of warehouses=3
     def __init__(self,name,location,capacity,inventory,owner=None):
@@ -85,7 +74,14 @@ class SecondaryWarehouse(Structure):    #limit of Secondary warehouses per princ
 
     def Deposit(self,amount):return super().Deposit(amount)
 
-    def Restock(self): return super().Restock()
+    def Restock(self): 
+        if self.capacity>self.inventory:
+            restock=self.capacity-self.inventory
+            if self.supplied_by.WithdrawInventory(restock):self.Deposit(restock)
+            else:
+                self.Deposit(self.supplied_by.inventory)
+                self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
+                
 
     def RemoveStore(self,Store): self.StoreChain.remove(Store)
 
@@ -115,7 +111,16 @@ class Store(Structure): #Limit of stores per Secondary warehouse=15
 
     def Deposit(self,amount):return super().Deposit(amount)
 
-    def Restock(self):return super().Restock()
+    def Restock(self):
+        for i in range(2):
+            if self.supplied_by.capacity>self.supplied_by.inventory:self.supplied_by.Restock()
+            if self.capacity>self.inventory:
+                restock=self.capacity-self.inventory
+                if self.supplied_by.WithdrawInventory(restock):self.Deposit(restock)
+                else:
+                    self.Deposit(self.supplied_by.inventory)
+                    self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
+            i+=1
 
 def main():
     PrincipalWarehouses=set() # set of principal warehouses in Gotham City, max limit=3 
@@ -128,6 +133,7 @@ def main():
                 case 1: Warehouse1And2SubMenu(PrincipalWarehouses,"Warehouse")
                 case 2: Warehouse1And2SubMenu(PrincipalWarehouses,"Secondary Warehouse")
                 case 3: StoreSubMenu(PrincipalWarehouses)
+                case 4: Buy(PrincipalWarehouses)
                 case 5: print("\nExiting Gotham City Commerce Management System.Thank you and Goodbye!\n"); break 
                 case _: print("\nInvalid choice. Please select a valid option.")
         except ValueError:
@@ -170,6 +176,7 @@ def StoreSubMenu(Warehouse): #Menu for Stores
                 case 2: DisplayList(Warehouse,"Store")
                 case 3: DisplayInfo(Warehouse,"Store")
                 case 4: Delete(Warehouse,"Store")
+                case 5: MostSells(Warehouse)
                 case 6: print("\nReturning to Main Menu"); break
         except ValueError:
             print("\nInvalid input. Please enter a number corresponding to the options.")
@@ -203,13 +210,13 @@ def Createstructure(StructureType,Warehouses,supplier=None): #function to super 
 def AskField(StructureType):  #Isolated questions that allow to be reusable in other parts of the this program
     while True:
         manager=CancelInput(f"\nEnter the Manager of the {StructureType}: ")
-        if manager=="cancel": print("Returning to Main Menu");return
+        if manager=="cancel": print("Returning to Main Menu");return None, None
         elif not CheckString(manager): continue
         else: manager=manager.capitalize(); break
     
     while True:
         time=CancelInputInt(f"\nEnter the time taken (in days) to receive supplies from the {StructureType}: ")
-        if time==-1: print("\nReturning to Main Menu");return
+        if time==-1: print("\nReturning to Main Menu");return None, None
         elif time==None: continue
         else: break
 
@@ -321,74 +328,84 @@ def DisplayList(Warehouses,StructureType):
 def Buy(Warehouses):
     print("Ordering settings...")
     while True:
-        city=CancelInput("\nEnter the city in which you'd like to receive the order")
+        city=CancelInput("\nEnter the city in which you'd like to receive the order: ")
         if city=="cancel":return 
         else: city=city.capitalize(); break
 
     while True:
-        amount=CancelInputInt("\nEnter the amount of lego pieces you want to buy")
+        amount=CancelInputInt("\nEnter the amount of lego pieces you want to buy: ")
         if amount==-1:return None
         else:break
     Example=Store("example","Gotham",5,10,"Brandon",None,"Shawaza",1000000,1000000)
     stores={"Best2ndCityChoice":Example,"Best2ndChoice":Example, "B2CC":10000000,     "B2C":10000000,
             "Best3rdCityChoice":Example,"Best3rdChoice":Example, "B3CC":10000000,     "B3C":10000000}
-    BestCityStore=None;       BestStore=Example 
+    BestCityStore=None;       BestStore=Example
     for warehouse in Warehouses:
         for secWare in warehouse.sec_wareh_chain:
             for store in secWare.StoreChain:
                 if store.ShipTime<BestStore.ShipTime and store.inventory>=amount:BestStore=store;        
-                if city==store.city and store.inventory>=amount :BestCityStore=store
+                if city==store.location and store.inventory>=amount :BestCityStore=store
                 SecChoiceInv=store.inventory+store.supplied_by.inventory
-                if city==store.city and SecChoiceInv>=amount and store.time<stores["B2CC"]: stores["Best2ndCityChoice"]=store;    stores["B2CC"]=store.time
+                if city==store.location and SecChoiceInv>=amount and store.time<stores["B2CC"]: stores["Best2ndCityChoice"]=store;    stores["B2CC"]=store.time
                 if SecChoiceInv>=amount and (store.time+store.ShipTime)<stores["Best2ndChoice"].time:
                     stores["Best2ndChoice"]=store 
                     stores["B2C"]=store.time+store.ShipTime
                 ThirdChoiceInv=store.inventory+store.supplied_by.inventory+store.supplied_by.supplied_by.inventory
-                ThirdChoiceTime=(store.time+store.supplied_by.time+store.supplied_by.supplied_by.time)
-                if store.city==city and ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3CC"]: 
+                ThirdChoiceTime=(store.ShipTime+store.time+store.supplied_by.time)
+                if store.location==city and ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3CC"]: 
                     stores["Best3rdCityChoice"]=store
                     stores["B3CC"]=ThirdChoiceTime
                 if ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3C"]: 
                     stores["Best3rdChoice"]=store
                     stores["B3C"]=ThirdChoiceTime
+    
     WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount,city)
 
 def WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount,city):
     if BestCityStore!=None:
-        BestCityStore.WithdrawInventory(amount); BestCityStore.Restock()
+        BestCityStore.WithdrawInventory(amount); BestCityStore.Restock();BestCityStore.sells+=1
         print(f"The store {BestCityStore.name} has sold {amount} pieces of lego in it's own city"); print("Shipping time = Inmediate")
     elif BestStore!=Example:
-        BestStore.WithdrawInventory(amount); BestStore.Restock()
-        print(f"The Store {BestStore.name} has sold {amount} pieces of lego."); print(f"It will be shipped to the city {city}, Shipping time = {BestStore.Shiptime} Days")
+        BestStore.WithdrawInventory(amount); BestStore.Restock(); BestStore.sells+=1
+        print(f"The Store {BestStore.name} has sold {amount} pieces of lego."); print(f"It will be shipped to the city {city}, Shipping time = {BestStore.ShipTime} Days")
     elif stores["Best2ndCityChoice"]!=Example:
         change=amount-stores["Best2ndCityChoice"].inventory
         stores["Best2ndCityChoice"].WithdrawInventory(stores["Best2ndCityChoice"].inventory);stores["Best2ndCityChoice"].Restock()
-        stores["Best2ndCityChoice"].WithdrawInventory(change)
-        print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary Warehouse")
-        print("Shipping time...")#check the shiping time
+        stores["Best2ndCityChoice"].WithdrawInventory(change); stores["Best2ndCityChoice"].sells+=1
+        print(f"The Store {stores["Best2ndCityChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary Warehouse")
+        print(f"Shipping time {stores["Best2ndCityChoice"].time}")
     elif stores["Best2ndChoice"]!=Example:
         change=amount-stores["Best2ndChoice"].inventory
         stores["Best2ndChoice"].WithdrawInventory(stores["Best2ndChoice"].Inventory); stores["Best2ndChoice"].Restock(); stores["Best2ndChoice"].WithdrawInventory(change)
-        print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary Warehouse")
-        print("Shipping time...") #check the shiping time
+        stores["Best2ndChoice"].sells+=1
+        print(f"The Store {stores["Best2ndChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary Warehouse")
+        print(f"Shipping time {stores["Best2ndChoice"].time+stores["Best2ndChoice"].ShipTime*2}") #Sends the item first then receives it from the warehouse, and sends it once again to the user
     elif stores["Best3rdCityChoice"]!=Example:
         change=amount
-        while stores["Best3rdCityChoice"].inventory<change:
-            stores["Best3rdCityChoice"].WithdrawInventory(stores["Best3rdCityChoice"].Inventory);   stores["Best3rdCityChoice"].Restock()
+        while stores["Best3rdCityChoice"].capacity<change:
+            stores["Best3rdCityChoice"].WithdrawInventory(stores["Best3rdCityChoice"].inventory);   stores["Best3rdCityChoice"].Restock()
             change-=stores["Best3rdCityChoice"].inventory
-        stores["Best3rdCityChoice"].WithdrawInventory(change); stores["Best3rdCityChoice"].Restock()
+        stores["Best3rdCityChoice"].WithdrawInventory(change); stores["Best3rdCityChoice"].Restock(); stores["Best3rdCityChoice"].sells+=1
         print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary and Primary Warehouses")
         print("Shipping time...") #check the shiping time
     elif stores["Best3rdChoice"]!=Example:
         change=amount
-        while stores["Best3rdChoice"].inventory<change:
+        while stores["Best3rdChoice"].capacity<change:
             stores["Best3rdChoice"].WithdrawInventory(stores["Best3rdChoice"].inventory); stores["Best3rdChoice"].Restock(); change-=stores["Best3rdChoice"].inventory
-        stores["Best3rdChoice"].WithdrawInventory(change)
+        stores["Best3rdChoice"].WithdrawInventory(change);stores["Best3rdChoice"].Restock(); stores["Best3rdChoice"].sells+=1
         print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary and Primary Warehouses")
-        print("Shipping time...") #check the shiping time
+        print(f"It will be shipped to the city {city} Shipping time...") #check the shiping time
     else: print("None of the Structures in the country are able to satisfy the current order, please try again later...")
 
-          
+def MostSells(Warehouses):
+    OnfireStore=Store("Example","Gotham",10,10,"mimimi",None,"Any",3,1)
+    for warehouse in Warehouses:
+        for sec in warehouse.sec_wareh_chain:
+            for store in sec.StoreChain:
+                if store.sells>OnfireStore.sells: OnfireStore=store
+    if OnfireStore.name!="Example":print(f"The Store {OnfireStore.name} is the one with most sells in the country with a total of {OnfireStore.sells} sells")
+    else: print("No sells made yet")
+
 def CancelInput(message): #Allows the user to go back in case of selecting an option bc of an incident or regret
     response=input(message).lower().strip()
     if response=="cancel":return "cancel"
