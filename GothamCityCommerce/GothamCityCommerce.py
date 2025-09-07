@@ -104,6 +104,7 @@ class Store(Structure): #Limit of stores per Secondary warehouse=15
         print(f"Supplied by Secondary Warehouse: {self.supplied_by.name}")
         super().DisplayInfo()
         print(f"Time to receive supplies from 2ndary Warehouse: {self.time} Days")
+        print(f"Shipping time to other cities: {self.ShipTime} Days")
         print(f"Manager: {self.manager}")
         print("--------------------------")
         
@@ -313,7 +314,7 @@ def DisplayInfo(Warehouses,structure_type): #Also allows versatility with all st
     while True:
         name=CancelInput(f"\nEnter the name of the {structure_type} you wish to view: ")
         if name=="cancel": print("\nReturning to Main Menu"); return
-        if structure:=Search(name,Warehouses,structure_type):amount=structure.WithdrawInventory(1); print(amount);structure.DisplayInfo(); break
+        if structure:=Search(name,Warehouses,structure_type):structure.DisplayInfo(); break
         else: print(f"\nNo {structure_type} found with the name '{name}' ({structure_type} might not exist).")
 
 def DisplayList(Warehouses,StructureType):
