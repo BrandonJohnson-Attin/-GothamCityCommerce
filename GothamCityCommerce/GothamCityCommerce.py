@@ -20,6 +20,17 @@ class Structure: #Base Class for all structure
             diff=self.capacity-self.inventory
             self.inventory+=diff
             return (amount-diff)
+    #Restock method works only for Secondary Warehouse and Store classes, Principal warehouse was excluded as it does not have anywhere else to get supplies from    
+    def Restock(self):
+        for i in range(2):
+            if self.supplied_by.capacity>self.supplied_by.inventory:self.supplied_by.Restock()
+            if self.capacity>self.inventory:
+                restock=self.capacity-self.inventory
+                if self.supplied_by.WithdrawInventory(restock):self.Deposit(restock)
+                else:
+                    self.Deposit(self.supplied_by.inventory)
+                    self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
+            i+=1
 
 class warehouse(Structure): #limit of warehouses=3
     def __init__(self,name,location,capacity,inventory,owner=None):
@@ -74,17 +85,7 @@ class SecondaryWarehouse(Structure):    #limit of Secondary warehouses per princ
 
     def Deposit(self,amount):return super().Deposit(amount)
 
-    def Restock(self):
-        for i in range(2):
-            if self.supplied_by.capacity>self.supplied_by.inventory:self.supplied_by.Restock()
-            if self.capacity>self.inventory:
-                restock=self.capacity-self.inventory
-                if self.supplied_by.WithdrawInventory(restock):self.Deposit(restock)
-                else:
-                    self.Deposit(self.supplied_by.inventory)
-                    self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
-            i+=1
-
+    def Restock(self): return super().Restock()
     def RemoveStore(self,Store): self.StoreChain.remove(Store)
 
     def DisplayList(self):print(f"Stores supplied by {self.name}: ");[print(f"- {Store.name}") for Store in self.StoreChain] if self.StoreChain else print("- None")
@@ -113,16 +114,7 @@ class Store(Structure): #Limit of stores per Secondary warehouse=15
 
     def Deposit(self,amount):return super().Deposit(amount)
 
-    def Restock(self):
-        for i in range(2):
-            if self.supplied_by.capacity>self.supplied_by.inventory:self.supplied_by.Restock()
-            if self.capacity>self.inventory:
-                restock=self.capacity-self.inventory
-                if self.supplied_by.WithdrawInventory(restock):self.Deposit(restock)
-                else:
-                    self.Deposit(self.supplied_by.inventory)
-                    self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
-            i+=1
+    def Restock(self):return super().Restock()
 
 def main():
     PrincipalWarehouses=set() # set of principal warehouses in Gotham City, max limit=3 
