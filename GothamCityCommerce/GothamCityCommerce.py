@@ -86,6 +86,7 @@ class SecondaryWarehouse(Structure):    #limit of Secondary warehouses per princ
     def Deposit(self,amount):return super().Deposit(amount)
 
     def Restock(self): return super().Restock()
+
     def RemoveStore(self,Store): self.StoreChain.remove(Store)
 
     def DisplayList(self):print(f"Stores supplied by {self.name}: ");[print(f"- {Store.name}") for Store in self.StoreChain] if self.StoreChain else print("- None")
@@ -350,12 +351,43 @@ def Buy(Warehouses):
                 if ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3C"]: 
                     stores["Best3rdChoice"]=store
                     stores["B3C"]=ThirdChoiceTime
-    WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount)
+    WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount,city)
 
-def WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount):
+def WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount,city):
     if BestCityStore!=None:
         BestCityStore.WithdrawInventory(amount); BestCityStore.Restock()
-        print(f"The store {BestCityStore.name} has sold {amount} pieces of lego in it's own city, Shipping time = 0")
+        print(f"The store {BestCityStore.name} has sold {amount} pieces of lego in it's own city"); print("Shipping time = Inmediate")
+    elif BestStore!=Example:
+        BestStore.WithdrawInventory(amount); BestStore.Restock()
+        print(f"The Store {BestStore.name} has sold {amount} pieces of lego."); print(f"It will be shipped to the city {city}, Shipping time = {BestStore.Shiptime} Days")
+    elif stores["Best2ndCityChoice"]!=Example:
+        change=amount-stores["Best2ndCityChoice"].inventory
+        stores["Best2ndCityChoice"].WithdrawInventory(stores["Best2ndCityChoice"].inventory);stores["Best2ndCityChoice"].Restock()
+        stores["Best2ndCityChoice"].WithdrawInventory(change)
+        print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary Warehouse")
+        print("Shipping time...")#check the shiping time
+    elif stores["Best2ndChoice"]!=Example:
+        change=amount-stores["Best2ndChoice"].inventory
+        stores["Best2ndChoice"].WithdrawInventory(stores["Best2ndChoice"].Inventory); stores["Best2ndChoice"].Restock(); stores["Best2ndChoice"].WithdrawInventory(change)
+        print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary Warehouse")
+        print("Shipping time...") #check the shiping time
+    elif stores["Best3rdCityChoice"]!=Example:
+        change=amount
+        while stores["Best3rdCityChoice"].inventory<change:
+            stores["Best3rdCityChoice"].WithdrawInventory(stores["Best3rdCityChoice"].Inventory);   stores["Best3rdCityChoice"].Restock()
+            change-=stores["Best3rdCityChoice"].inventory
+        stores["Best3rdCityChoice"].WithdrawInventory(change); stores["Best3rdCityChoice"].Restock()
+        print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary and Primary Warehouses")
+        print("Shipping time...") #check the shiping time
+    elif stores["Best3rdChoice"]!=Example:
+        change=amount
+        while stores["Best3rdChoice"].inventory<change:
+            stores["Best3rdChoice"].WithdrawInventory(stores["Best3rdChoice"].inventory); stores["Best3rdChoice"].Restock(); change-=stores["Best3rdChoice"].inventory
+        stores["Best3rdChoice"].WithdrawInventory(change)
+        print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary and Primary Warehouses")
+        print("Shipping time...") #check the shiping time
+    else: print("None of the Structures in the country are able to satisfy the current order, please try again later...")
+
           
 def CancelInput(message): #Allows the user to go back in case of selecting an option bc of an incident or regret
     response=input(message).lower().strip()
