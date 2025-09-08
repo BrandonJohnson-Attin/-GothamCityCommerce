@@ -360,72 +360,78 @@ def Buy(Warehouses):
         [print(str(i+1)+")",StoreTypes[i]) for i in range(len(StoreTypes))]
         order=CancelInput("\nWhat type of lego pieces you'd like to obtain?: ")
         if order=="cancel": print("\nReturning to main menu");return 
-        elif order in StoreTypes: order.title(); break
+        elif order in StoreTypes: order=order.title(); break
         else: print(f"No Store has '{order}' type of lego pieces available in their storage"); continue
 
-    Example=Store("example","Gotham City",5,10,"Brandon",None,"Shawaza",1000000,1000000)
-    stores={"Best2ndCityChoice":Example,"Best2ndChoice":Example, "B2CC":10000000,     "B2C":10000000,
-            "Best3rdCityChoice":Example,"Best3rdChoice":Example, "B3CC":10000000,     "B3C":10000000}
-    BestCityStore=None;       BestStore=Example
+    ST={"BestCityStore":None,       "BestStore":None,       "BestTime":float('inf'),        "Best2ndCityChoice":None,           "B2CC":float('inf'),
+        "Best2ndChoice":None,       "B2C":float('inf'),     "Best3rdCityChoice":None,        "B3CC":float('inf'),               "Best3rdChoice":None,       
+        "B3C":float('inf')} #ST Aka 'Stores|Times'
+    
     for warehouse in Warehouses:
-        for secWare in warehouse.sec_wareh_chain:
-            for store in secWare.StoreChain:
-                if store.store_type==order:
-                    if store.ShipTime<BestStore.ShipTime and store.inventory>=amount:BestStore=store        
-                    if city==store.location and store.inventory>=amount :BestCityStore=store
-                    SecChoiceInv=store.inventory+store.supplied_by.inventory
-                    if city==store.location and SecChoiceInv>=amount and store.time<stores["B2CC"]: 
-                        stores["Best2ndCityChoice"]=store
-                        stores["B2CC"]=store.time
-                    if SecChoiceInv>=amount and (store.time+store.ShipTime)<stores["B2C"]:
-                        stores["Best2ndChoice"]=store 
-                        stores["B2C"]=store.time+store.ShipTime
-                    ThirdChoiceInv=store.inventory+store.supplied_by.inventory+store.supplied_by.supplied_by.inventory
-                    ThirdChoiceTime=(store.ShipTime+store.time+store.supplied_by.time)
-                    if store.location==city and ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3CC"]: 
-                        stores["Best3rdCityChoice"]=store
-                        stores["B3CC"]=ThirdChoiceTime
-                    if ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3C"]: 
-                        stores["Best3rdChoice"]=store
-                        stores["B3C"]=ThirdChoiceTime
+        for Sec in warehouse.sec_wareh_chain:
+            for store in Sec.StoreChain:
+                if order!=store.store_type: continue
+                if store.inventory>=amount: # Sufficient Storage
+                    if store.location==city: ST["BestCityStore"]=store #BestOption
+                    elif store.ShipTime<ST["BestTime"]: ST["BestStore"]=store;  ST["BestTime"]=store.ShipTime #Remote Store 
+                    
+                SecChoiceInv=store.inventory+store.supplied_by.inventory
+                if SecChoiceInv>=amount: #Help from Secondary warehouse
+                    if store.location==city and store.time<ST["B2CC"]: ST["Best2ndCityChoice"]=store;     ST["B2CC"]=store.time #Best 2nd option
+                    elif (store.time+store.ShipTime)<ST["B2C"]: ST["Best2ndChoice"]=store; ST["B2C"]=store.time+store.ShipTime #Best remote 2nd option
 
-    WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount,city)
+                ThirdChoiceInv=SecChoiceInv+store.supplied_by.supplied_by.inventory
+                if ThirdChoiceInv>=amount:# Help from the complete supply chain
+                    ThirdChoiceTime=store.time+store.ShipTime+store.supplied_by.time
+                    if store.location==city and ThirdChoiceTime<ST["B3CC"]: ST["Best3rdCityChoice"]=store;   ST["B3CC"]=ThirdChoiceTime #Best 3rd Option
+                    elif ThirdChoiceTime<ST["B3C"]: ST["Best3rdChoice"]=store; ST["B3C"]=ThirdChoiceTime #Best remote 3rd option
+    
+    WithdrawAndRestock(ST,amount,city,order)
 
-def WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount,city):
-    if BestCityStore!=None:
-        BestCityStore.WithdrawInventory(amount); BestCityStore.Restock();BestCityStore.sells+=1
-        print(f"The store {BestCityStore.name} has sold {amount} pieces of lego in it's own city"); print("Shipping time = Inmediate")
-    elif BestStore!=Example:
-        BestStore.WithdrawInventory(amount); BestStore.Restock(); BestStore.sells+=1
-        print(f"The Store {BestStore.name} has sold {amount} pieces of lego."); print(f"It will be shipped to the city {city}, Shipping time = {BestStore.ShipTime} Days")
-    elif stores["Best2ndCityChoice"]!=Example:
-        change=amount-stores["Best2ndCityChoice"].inventory
-        stores["Best2ndCityChoice"].WithdrawInventory(stores["Best2ndCityChoice"].inventory);stores["Best2ndCityChoice"].Restock()
-        stores["Best2ndCityChoice"].WithdrawInventory(change); stores["Best2ndCityChoice"].sells+=1
-        print(f"The Store {stores["Best2ndCityChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary Warehouse")
-        print(f"Shipping time {stores["Best2ndCityChoice"].time}")
-    elif stores["Best2ndChoice"]!=Example:
-        change=amount-stores["Best2ndChoice"].inventory
-        stores["Best2ndChoice"].WithdrawInventory(stores["Best2ndChoice"].Inventory); stores["Best2ndChoice"].Restock(); stores["Best2ndChoice"].WithdrawInventory(change)
-        stores["Best2ndChoice"].sells+=1
-        print(f"The Store {stores["Best2ndChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary Warehouse")
-        print(f"Shipping time {stores["Best2ndChoice"].time+stores["Best2ndChoice"].ShipTime*2}") #Sends the item first then receives it from the warehouse, and sends it once again to the user
-    elif stores["Best3rdCityChoice"]!=Example:
-        change=amount
-        while stores["Best3rdCityChoice"].capacity<change:
-            stores["Best3rdCityChoice"].WithdrawInventory(stores["Best3rdCityChoice"].inventory);   stores["Best3rdCityChoice"].Restock()
-            change-=stores["Best3rdCityChoice"].inventory
-        stores["Best3rdCityChoice"].WithdrawInventory(change); stores["Best3rdCityChoice"].Restock(); stores["Best3rdCityChoice"].sells+=1
-        print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary and Primary Warehouses")
-        print("Shipping time...") #check the shiping time
-    elif stores["Best3rdChoice"]!=Example:
-        change=amount
-        while stores["Best3rdChoice"].capacity<change:
-            stores["Best3rdChoice"].WithdrawInventory(stores["Best3rdChoice"].inventory); stores["Best3rdChoice"].Restock(); change-=stores["Best3rdChoice"].inventory
-        stores["Best3rdChoice"].WithdrawInventory(change);stores["Best3rdChoice"].Restock(); stores["Best3rdChoice"].sells+=1
-        print(f"The Store {stores["Best3rdChoice"].name} sold {amount} lego pieces, due to the vast amount, it will need help from it's Secondary and Primary Warehouses")
-        print(f"It will be shipped to the city {city} Shipping time...") #check the shiping time
-    else: print("None of the Structures in the country are able to satisfy the current order, please try again later...")
+def WithdrawAndRestock(ST,amount,city,order):
+    receipt=""
+    if ST["BestCityStore"] is not None:       
+        ST["BestCityStore"].WithdrawInventory(amount);      ST["BestCityStore"].Restock();       ST["BestCityStore"].sells+=1
+        receipt=f"Store: '{ST["BestCityStore"].name}'\n Amount: {amount} Lego Pieces\n Order Type: '{order}'\n Shipping Time: Inmediate\n Place:'{city}'"
+
+    elif ST["BestStore"]is not None:
+        ST["BestStore"].WithdrawInventory(amount);      ST["BestStore"].Restock();      ST["BestStore"].sells+=1
+        receipt=f"Store: '{ST["BestStore"].name}'\n Amount: {amount} Lego Pieces\n Order Type: '{order}'\n Shipping Time: {ST["BestTime"]} Days\n Place:'{city}'"
+
+    elif ST["Best2ndCityChoice"] is not None:
+        inventory=ST["Best2ndCityChoice"].inventory;        ST["Best2ndCityChoice"].WithdrawInventory(inventory);       ST["Best2ndCityChoice"].Restock()
+        remaining=amount-inventory;         ST["Best2ndCityChoice"].WithdrawInventory(remaining);       ST["Best2ndCityChoice"].Restock()
+        ST["Best2ndCityChoice"].sells+=1;   
+        receipt=f"Store: '{ST["Best2ndCityChoice"].name}'\n Support: '{ST["Best2ndCityChoice"].supplied_by.name}'"
+        receipt+=f"\nAmount: {amount} Lego Pieces\n Order Type: '{order}'\n Shipping Time: {ST["B2CC"]} Days\n Place: '{city}'"
+
+    elif ST["Best2ndChoice"] is not None:
+        inventory=ST["Best2ndChoice"].inventory;     ST["Best2ndChoice"].WithdrawInventory(inventory); ST["Best2ndChoice"].Restock()
+        remaining=amount-inventory;     ST["Best2ndChoice"].WithdrawInventory(remaining);       ST["Best2ndChoice"].Restock()
+        ST["Best2ndChoice"].sells+=1;       
+        receipt=f"Store: '{ST["Best2ndChoice"].name}'\n Support: '{ST["Best2ndChoice"].supplied_by.name}'"
+        receipt+=f"\nAmount: {amount} Lego Pieces\n Order Type: '{order}'\n Shipping Time: {ST["B2C"]} Days\nPlace: '{city}'" 
+
+    elif ST["Best3rdCityChoice"]is not None:
+        store=ST["Best3rdCityChoice"];      SecondaryWarehouse=ST["Best3rdCityChoice"].supplied_by;     Warehouse=ST["Best3rdCityChoice"].supplied_by.supplied_by
+        remaining=amount
+        while store.capacity<remaining:
+            current=store.inventory;        store.WithdrawInventory(store.inventory);       remaining-=current;            store.Restock() 
+        store.WithdrawInventory(remaining); store.sells+=1 ; store.Restock()
+        receipt=f"Store: '{store.name}'\n Support 1: '{SecondaryWarehouse.name}'  Support 2: '{Warehouse.name}'"
+        receipt+=f"\nAmount: {amount} Lego Pieces\n Order Type: '{order}'\n Shipping Time: {ST["B3CC"]} Days\nPlace: '{city}'"
+
+    elif ST["Best3rdChoice"] is not None:
+        store=ST["Best3rdChoice"];      SecondaryWarehouse=ST["Best3rdChoice"].supplied_by;     Warehouse=ST["Best3rdChoice"].supplied_by.supplied_by
+        remaining=amount
+        while store.capacity<remaining:
+            current=store.inventory;        store.WithdrawInventory(store.inventory);       remaining-=current;            store.Restock()       
+        store.WithdrawInventory(remaining); store.sells+=1 ; store.Restock()
+        receipt=f"Store: '{store.name}'\n Support 1: '{SecondaryWarehouse.name}'  Support 2: '{Warehouse.name}'"
+        receipt+=f"\nAmount: {amount} Lego Pieces\n Order Type: '{order}'\n Shipping Time: {ST["B3C"]} Days\nPlace: '{city}'"
+
+    else:print("None of the Structures in the country are able to satisfy the current order, please try again later...")
+    print(receipt)
 
 def MostSells(Warehouses):
     OnfireStore=Store("Example","Gotham",10,10,"mimimi",None,"Any",3,1)
