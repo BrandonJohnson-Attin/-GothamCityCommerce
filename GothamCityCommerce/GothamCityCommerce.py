@@ -192,13 +192,17 @@ def Createstructure(StructureType,Warehouses,supplier=None): #function to super 
         if structure: 
             print(f"\nThere is already a {StructureType} with the name '{name}' in the chain of commerce, We encourage you to use another name")
             continue
-        else:name=name.capitalize(); break
-
+        else:name=name.title(); break
+    Cities=["Gotham City","Bludhaven","Metropolis","Central City","Atlantis","Keystone City","Star City","Coast City","Fawcett City","Gateway City","Ivy Town","Smallville",
+            "National City","Midway City","Themyscira","Happy Harbor","Blue Vally","Amnesty Bay","Dakota City"]
     while True: 
+        print("\nPosible Locations:");[print(str(i+1)+")", Cities[i]) for i in range(len(Cities))]
         Location=CancelInput(f"\nEnter the Location of the {StructureType}: ")
         if Location=="cancel": print("\nReturning to Main Menu");return
         if not CheckString(Location):continue
-        else: Location=Location.capitalize(); break
+        if Location.title() in Cities: Location=Location.title(); break
+        else: print(f"\nThe Batcomputer does not reach Cities out of the country for now, Therefore '{Location}' is not in its reach")
+
     while True:
         print(f"\nEnter the max capacity of inventory the {StructureType} can hold")
         capacity=CancelInputInt("Input will also be considered as current inventory: ")
@@ -209,11 +213,12 @@ def Createstructure(StructureType,Warehouses,supplier=None): #function to super 
     return Structure(name,Location,capacity,capacity)
 
 def AskField(StructureType):  #Isolated questions that allow to be reusable in other parts of the this program
+    filler="Principal Warehouse" if StructureType=="Secondary Warehouse" else "Store"
     while True:
         manager=CancelInput(f"\nEnter the Manager of the {StructureType}: ")
         if manager=="cancel": print("Returning to Main Menu");return None, None
         elif not CheckString(manager): continue
-        else: manager=manager.capitalize(); break
+        else: manager=manager.title(); break
     
     while True:
         time=CancelInputInt(f"\nEnter the time taken (in days) to receive supplies from the {StructureType}: ")
@@ -227,9 +232,8 @@ def CreateWarehouse(Warehouses):
     if len(Warehouses)==3:
         print("\nLimit of 3 Principal Warehouses reached in Gotham City. Cannot add more Warehouses.")
         return
-    
-    print("\nWelcome to Gotham City's Warehouse Registration Portal!")
     print("\nYou can type 'cancel' at any prompt to exit the registration process.")
+    print("\nWelcome to the Batcomputer's Warehouse Registration Portal!")
     structure=Createstructure("Warehouse",Warehouses) #Calls the Super class function 
     if not structure: return #means the user decided to cancel the operation which made "Create structure" return none and exit
 
@@ -237,7 +241,7 @@ def CreateWarehouse(Warehouses):
         owner=CancelInput("\nEnter the Owner of the Warehouse: ")
         if owner=="cancel": print("\nReturning to Main Menu");return
         elif not CheckString(owner): continue
-        else: owner=owner.capitalize(); break 
+        else: owner=owner.title(); break 
 
     Warehouses.add(warehouse(structure.name,structure.location,structure.capacity,structure.inventory,owner)) #Adding new warehouse to the Set
 
@@ -258,7 +262,8 @@ def CreateSecondaryWareHouse(Warehouses):
     if len(Warehouse.sec_wareh_chain)==5:
         print("\nLimit of 5 Secondary Warehouses reached in Gotham City. Cannot add more Secondary Warehouses.")
         return
-    
+    print("\nYou can type 'cancel' at any prompt to exit the process")
+    print("\nWelcome to the Batcomputer's Secondary Warehouse Registration Portal!")
     structure=Createstructure("Secondary Warehouse",Warehouses,Warehouse)
     if not structure: return
     manager,time=AskField("Secondary Warehouse") #After calling Super Class, calls Askfield to get the manager and time needed for initialization
@@ -273,22 +278,29 @@ def CreateStore(Warehouses):
     if len(SecWarehouse.StoreChain)==15:
         print(f"\nLimit of 15 Stores reached in in the Secondary Warehouse '{SecWarehouse.name}'. Cannot add more Stores.")
         return
-    print("\nWelcome to Gotham City's Store Registration Portal!")
     print("\nYou can type 'cancel' at any prompt to exit the registration process.")
+    print("\nWelcome to the Batcomputer's Store Registration Portal!")
 
     structure=Createstructure("Store",Warehouses,SecWarehouse)
     if not structure: return
     manager,time=AskField("Store")
     if not manager or not time: return
 
+    StoreTypes=["Electronics","Minerals","Infantry","Gadgets","Tools","Mechanical Parts","Technology","AI","Navigation Systems","Medical Supplies",
+                "Consumables","Software And Digital Services"]
+    
     while True:
-        store_type=CancelInput("\nEnter the type of Store (e.g., Electronics, Clothing, Grocery, Materials): ")
+        print("\nPosible Store Types");[print(str(i+1)+")",StoreTypes[i]) for i in range(len(StoreTypes))]
+        store_type=CancelInput("\nEnter the type of Store: ")
         if store_type=="cancel":print("\nReturning to Main Menu"); return
         elif not CheckString(store_type): continue
-        else: store_type=store_type.capitalize(); break
+        elif store_type.title() in StoreTypes:store_type=store_type.title(); break
+        else: 
+            print(f"Do not know the Store Type '{store_type}'. the Batcomputer is unsure of it's relevance in keeping Gotham City or the country safe, Please Register a Better Store")
+            continue
 
     while True:
-        ShipTime=CancelInputInt("\nEnter the shippping time of the store: ")
+        ShipTime=CancelInputInt("\nEnter the shipping time of the store: ")
         if ShipTime==-1:print("\nReturning to Main Menu"); return
         else: break
 
@@ -328,38 +340,55 @@ def DisplayList(Warehouses,StructureType):
 
 def Buy(Warehouses):
     print("Ordering settings...")
+    Cities=["Gotham City","Bludhaven","Metropolis","Central City","Atlantis","Keystone City","Star City","Coast City","Fawcett City","Gateway City","Ivy Town","Smallville",
+            "National City","Midway City","Themyscira","Happy Harbor","Blue Vally","Amnesty Bay","Dakota City"]
     while True:
+        print("\nCities available:");[print(str(i+1)+")", Cities[i]) for i in range(len(Cities))]
         city=CancelInput("\nEnter the city in which you'd like to receive the order: ")
-        if city=="cancel":return 
-        else: city=city.capitalize(); break
+        if city=="cancel":print("\nReturning to main menu");return 
+        elif city.title() in Cities:city.title(); break
+        else: print("\nThe Batcomputer Cannot yet reach cities out of the country")
 
     while True:
         amount=CancelInputInt("\nEnter the amount of lego pieces you want to buy: ")
         if amount==-1:return None
+        elif amount is None:continue
         else:break
-    Example=Store("example","Gotham",5,10,"Brandon",None,"Shawaza",1000000,1000000)
+    StoreTypes=["Electronics","Minerals","Infantry","Gadgets","Tools","Mechanical Parts","Technology","AI","Navigation Systems","Medical Supplies",
+                "Consumables","Software And Digital Services"]
+    while True:
+        [print(str(i+1)+")",StoreTypes[i]) for i in range(len(StoreTypes))]
+        order=CancelInput("\nWhat type of lego pieces you'd like to obtain?: ")
+        if order=="cancel": print("\nReturning to main menu");return 
+        elif order in StoreTypes: order.title(); break
+        else: print(f"No Store has '{order}' type of lego pieces available in their storage"); continue
+
+    Example=Store("example","Gotham City",5,10,"Brandon",None,"Shawaza",1000000,1000000)
     stores={"Best2ndCityChoice":Example,"Best2ndChoice":Example, "B2CC":10000000,     "B2C":10000000,
             "Best3rdCityChoice":Example,"Best3rdChoice":Example, "B3CC":10000000,     "B3C":10000000}
     BestCityStore=None;       BestStore=Example
     for warehouse in Warehouses:
         for secWare in warehouse.sec_wareh_chain:
             for store in secWare.StoreChain:
-                if store.ShipTime<BestStore.ShipTime and store.inventory>=amount:BestStore=store;        
-                if city==store.location and store.inventory>=amount :BestCityStore=store
-                SecChoiceInv=store.inventory+store.supplied_by.inventory
-                if city==store.location and SecChoiceInv>=amount and store.time<stores["B2CC"]: stores["Best2ndCityChoice"]=store;    stores["B2CC"]=store.time
-                if SecChoiceInv>=amount and (store.time+store.ShipTime)<stores["Best2ndChoice"].time:
-                    stores["Best2ndChoice"]=store 
-                    stores["B2C"]=store.time+store.ShipTime
-                ThirdChoiceInv=store.inventory+store.supplied_by.inventory+store.supplied_by.supplied_by.inventory
-                ThirdChoiceTime=(store.ShipTime+store.time+store.supplied_by.time)
-                if store.location==city and ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3CC"]: 
-                    stores["Best3rdCityChoice"]=store
-                    stores["B3CC"]=ThirdChoiceTime
-                if ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3C"]: 
-                    stores["Best3rdChoice"]=store
-                    stores["B3C"]=ThirdChoiceTime
-    
+                if store.store_type==order:
+                    if store.ShipTime<BestStore.ShipTime and store.inventory>=amount:BestStore=store        
+                    if city==store.location and store.inventory>=amount :BestCityStore=store
+                    SecChoiceInv=store.inventory+store.supplied_by.inventory
+                    if city==store.location and SecChoiceInv>=amount and store.time<stores["B2CC"]: 
+                        stores["Best2ndCityChoice"]=store
+                        stores["B2CC"]=store.time
+                    if SecChoiceInv>=amount and (store.time+store.ShipTime)<stores["B2C"]:
+                        stores["Best2ndChoice"]=store 
+                        stores["B2C"]=store.time+store.ShipTime
+                    ThirdChoiceInv=store.inventory+store.supplied_by.inventory+store.supplied_by.supplied_by.inventory
+                    ThirdChoiceTime=(store.ShipTime+store.time+store.supplied_by.time)
+                    if store.location==city and ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3CC"]: 
+                        stores["Best3rdCityChoice"]=store
+                        stores["B3CC"]=ThirdChoiceTime
+                    if ThirdChoiceInv>=amount and ThirdChoiceTime<stores["B3C"]: 
+                        stores["Best3rdChoice"]=store
+                        stores["B3C"]=ThirdChoiceTime
+
     WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount,city)
 
 def WithdrawAndRestock(Example,BestCityStore,BestStore,stores,amount,city):
