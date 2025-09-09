@@ -125,17 +125,17 @@ class Store(Structure): #Limit of stores per Secondary warehouse=15
 
 def main():
     PrincipalWarehouses=set() # set of principal warehouses in Gotham City, max limit=3 
-    print("\nWelcome to Gotham City Commerce Management System!\n")
+    print("\nThe Batcomputer Welcomes you to the Bat-secret Commerce Management System!\n")
     while True: #Main Menu of operations
         try:
-            print("\nMenu:\n1. Warehouse Administration\n2. Secondary Warehouse Administration\n3. Store Administration\n4. Buy Items\n5. Exit")
+            print("\nBat-Menu:\n1. Warehouse Administration\n2. Secondary Warehouse Administration\n3. Store Administration\n4. Buy Items\n5. Exit")
             choice=int(input("Choose an option: ").strip())
             match choice:
                 case 1: Warehouse1And2SubMenu(PrincipalWarehouses,"Warehouse")
                 case 2: Warehouse1And2SubMenu(PrincipalWarehouses,"Secondary Warehouse")
                 case 3: StoreSubMenu(PrincipalWarehouses)
                 case 4: Buy(PrincipalWarehouses)
-                case 5: print("\nExiting Gotham City Commerce Management System.Thank you and Goodbye!\n"); break 
+                case 5: print("\nExiting Bat-Commerce Management System.Thank you and Goodbye!\n"); break 
                 case _: print("\nInvalid choice. Please select a valid option.")
         except ValueError:
             print("\nInvalid input. Please enter a number corresponding to the options.")
@@ -152,7 +152,7 @@ def Warehouse1And2SubMenu(Warehouses,StructureType): #optimize menu for Warehous
     message="in main Warehouse" if StructureType=="Secondary Warehouse" else ""
     while True:
         try:
-            print(f"\n{StructureType} Menu:\n1. Create {StructureType} \n2. Display {StructureType} List {message}\n3. Display a determined {StructureType} info\n4. Delete {StructureType}\n5. Return to Main Menu")
+            print(f"\n{StructureType} Bat-Menu:\n1. Create {StructureType} \n2. Display {StructureType} List {message}\n3. Display a determined {StructureType} info\n4. Delete {StructureType}\n5. Return to Main Menu")
             choice=int(input("Choose an option: ").strip())
             match choice:
                 case 1:CreateWarehouse(Warehouses) if StructureType=="Warehouse" else CreateSecondaryWareHouse(Warehouses)
@@ -161,7 +161,7 @@ def Warehouse1And2SubMenu(Warehouses,StructureType): #optimize menu for Warehous
                     else: DisplayList(Warehouses,"Secondary Warehouse")
                 case 3: DisplayInfo(Warehouses,StructureType)
                 case 4: Delete(Warehouses,StructureType)
-                case 5: print("\nReturning to Main Menu"); break
+                case 5: print("\nReturning to Main Bat-Menu"); break
         except ValueError:
             print("\nInvalid input. Please enter a number corresponding to the options.")
             continue
@@ -169,7 +169,7 @@ def Warehouse1And2SubMenu(Warehouses,StructureType): #optimize menu for Warehous
 def StoreSubMenu(Warehouse): #Menu for Stores
     while True:
         try:
-            print("\nStore Menu:\n1. Create Store \n2. Display Store List in Secondary Warehouse")
+            print("\nStore Bat-Menu:\n1. Create Store \n2. Display Store List in Secondary Warehouse")
             print("3. Display determined Store info\n4. Delete Store\n5. Store with most sells in the country \n6. Return to Main Menu")
             choice=int(input("Choose an option: ").strip())
             match choice:
@@ -178,7 +178,7 @@ def StoreSubMenu(Warehouse): #Menu for Stores
                 case 3: DisplayInfo(Warehouse,"Store")
                 case 4: Delete(Warehouse,"Store")
                 case 5: MostSells(Warehouse)
-                case 6: print("\nReturning to Main Menu"); break
+                case 6: print("\nReturning to Main Bat-Menu"); break
         except ValueError:
             print("\nInvalid input. Please enter a number corresponding to the options.")
             continue
@@ -186,7 +186,7 @@ def StoreSubMenu(Warehouse): #Menu for Stores
 def Createstructure(StructureType,Warehouses,supplier=None): #function to super class to be able to use in all derived structures without needing to repeat code
     while True:
         name=CancelInput(f"\nEnter the Name of the {StructureType}: ")
-        if name=="cancel": print("\nReturning to Main Menu");return
+        if name=="cancel": print("\nReturning to Main Bat-Menu");return
         if not NameCheck(name):continue
         structure=Search(name,Warehouses,StructureType)
         if structure: 
@@ -198,15 +198,15 @@ def Createstructure(StructureType,Warehouses,supplier=None): #function to super 
     while True: 
         print("\nPosible Locations:");[print(str(i+1)+")", Cities[i]) for i in range(len(Cities))]
         Location=CancelInput(f"\nEnter the Location of the {StructureType}: ")
-        if Location=="cancel": print("\nReturning to Main Menu");return
+        if Location=="cancel": print("\nReturning to Main Bat-Menu");return
         if not CheckString(Location):continue
         if Location.title() in Cities: Location=Location.title(); break
-        else: print(f"\nThe Batcomputer does not reach Cities out of the country for now, Therefore '{Location}' is not in its reach")
+        else: print(f"\nThe Bat-computer does not reach Cities out of the country for now, Therefore '{Location.title()}' is not in its reach")
 
     while True:
         print(f"\nEnter the max capacity of inventory the {StructureType} can hold")
         capacity=CancelInputInt("Input will also be considered as current inventory: ")
-        if capacity==-1: print("\nReturning to Main Menu");return
+        if capacity==-1: print("\nReturning to Main Bat-Menu");return
         elif capacity==None: continue
         elif supplier!=None and supplier.capacity<=capacity: print(f"The capacity of the new {StructureType} must be smaller than it's supplier '{supplier.name}'")
         else: break
@@ -216,13 +216,13 @@ def AskField(StructureType):  #Isolated questions that allow to be reusable in o
     filler="Principal Warehouse" if StructureType=="Secondary Warehouse" else "Store"
     while True:
         manager=CancelInput(f"\nEnter the Manager of the {StructureType}: ")
-        if manager=="cancel": print("Returning to Main Menu");return None, None
+        if manager=="cancel": print("Returning to Main Bat-Menu");return None, None
         elif not CheckString(manager): continue
         else: manager=manager.title(); break
     
     while True:
         time=CancelInputInt(f"\nEnter the time taken (in days) to receive supplies from the {StructureType}: ")
-        if time==-1: print("\nReturning to Main Menu");return None, None
+        if time==-1: print("\nReturning to Main Bat-Menu");return None, None
         elif time==None: continue
         else: break
 
@@ -230,16 +230,16 @@ def AskField(StructureType):  #Isolated questions that allow to be reusable in o
 
 def CreateWarehouse(Warehouses):
     if len(Warehouses)==3:
-        print("\nLimit of 3 Principal Warehouses reached in Gotham City. Cannot add more Warehouses.")
+        print("\nLimit of 3 Principal Warehouses reached in Chain of commerce. Cannot add more Warehouses.")
         return
     print("\nYou can type 'cancel' at any prompt to exit the registration process.")
-    print("\nWelcome to the Batcomputer's Warehouse Registration Portal!")
+    print("\nWelcome to the Bat-computer's Warehouse Registration Portal!")
     structure=Createstructure("Warehouse",Warehouses) #Calls the Super class function 
     if not structure: return #means the user decided to cancel the operation which made "Create structure" return none and exit
 
     while True:
         owner=CancelInput("\nEnter the Owner of the Warehouse: ")
-        if owner=="cancel": print("\nReturning to Main Menu");return
+        if owner=="cancel": print("\nReturning to Main Bat-Menu");return
         elif not CheckString(owner): continue
         else: owner=owner.title(); break 
 
@@ -260,10 +260,10 @@ def CreateSecondaryWareHouse(Warehouses):
     Warehouse=AskTosearch(Warehouses,"Warehouse") #Calss the function to Look for the main Warehouse
     if not Warehouse:return 
     if len(Warehouse.sec_wareh_chain)==5:
-        print("\nLimit of 5 Secondary Warehouses reached in Gotham City. Cannot add more Secondary Warehouses.")
+        print("\nLimit of 5 Secondary Warehouses reached in Chain of Commerce. Cannot add more Secondary Warehouses.")
         return
     print("\nYou can type 'cancel' at any prompt to exit the process")
-    print("\nWelcome to the Batcomputer's Secondary Warehouse Registration Portal!")
+    print("\nWelcome to the Bat-computer's Secondary Warehouse Registration Portal!")
     structure=Createstructure("Secondary Warehouse",Warehouses,Warehouse)
     if not structure: return
     manager,time=AskField("Secondary Warehouse") #After calling Super Class, calls Askfield to get the manager and time needed for initialization
@@ -279,7 +279,7 @@ def CreateStore(Warehouses):
         print(f"\nLimit of 15 Stores reached in in the Secondary Warehouse '{SecWarehouse.name}'. Cannot add more Stores.")
         return
     print("\nYou can type 'cancel' at any prompt to exit the registration process.")
-    print("\nWelcome to the Batcomputer's Store Registration Portal!")
+    print("\nWelcome to the Bat-computer's Store Registration Portal!")
 
     structure=Createstructure("Store",Warehouses,SecWarehouse)
     if not structure: return
@@ -292,16 +292,16 @@ def CreateStore(Warehouses):
     while True:
         print("\nPosible Store Types");[print(str(i+1)+")",StoreTypes[i]) for i in range(len(StoreTypes))]
         store_type=CancelInput("\nEnter the type of Store: ")
-        if store_type=="cancel":print("\nReturning to Main Menu"); return
+        if store_type=="cancel":print("\nReturning to Main Bat-Menu"); return
         elif not CheckString(store_type): continue
         elif store_type.title() in StoreTypes:store_type=store_type.title(); break
         else: 
-            print(f"Do not know the Store Type '{store_type}'. the Batcomputer is unsure of it's relevance in keeping Gotham City or the country safe, Please Register a Better Store")
+            print(f"Do not know the Store Type '{store_type.title()}'. the Bat-computer is unsure of it's relevance in keeping Gotham City or the country safe, Please Register a Better Store")
             continue
 
     while True:
         ShipTime=CancelInputInt("\nEnter the shipping time of the store: ")
-        if ShipTime==-1:print("\nReturning to Main Menu"); return
+        if ShipTime==-1:print("\nReturning to Main Bat-Menu"); return
         else: break
 
     newStore=Store(structure.name,structure.location,structure.capacity,structure.inventory,manager,SecWarehouse,store_type,time,ShipTime)
@@ -311,7 +311,7 @@ def Delete(Warehouses,StructureType): #optimized function that allows to be used
     print("Deletion Process: You can type 'cancel' at any prompt to exit the deletion process.")
     while True:
         name=CancelInput(f"\nEnter the name of the {StructureType} you wish to remove: ")
-        if name=="cancel": print("\nReturning to Main Menu"); return     
+        if name=="cancel": print("\nReturning to Main Bat-Menu"); return     
         Success=False
         if StructureType=="Warehouse": 
             if structure:=Search(name,Warehouses,"Warehouse"): Warehouses.remove(structure); Success=True
@@ -319,15 +319,15 @@ def Delete(Warehouses,StructureType): #optimized function that allows to be used
             if structure:=Search(name,Warehouses,"Secondary Warehouse"): structure.supplied_by.RemoveSecondaryWarehouse(structure);Success=True
         else: 
             if structure:=Search(name,Warehouses,"Store"): structure.supplied_by.RemoveStore(structure);Success=True
-        if Success:print(f"\nThe {StructureType} of name '{name}' was succesfully removed"); return
-        else:print(f"\nNo {StructureType} found with the name '{name}' ({StructureType} Might not exist)."); continue
+        if Success:print(f"\nThe {StructureType} of name '{name.title()}' was succesfully removed"); return
+        else:print(f"\nNo {StructureType} found with the name '{name.title()}' ({StructureType} Might not exist)."); continue
     
 def DisplayInfo(Warehouses,structure_type): #Also allows versatility with all structures
     while True:
         name=CancelInput(f"\nEnter the name of the {structure_type} you wish to view: ")
-        if name=="cancel": print("\nReturning to Main Menu"); return
+        if name=="cancel": print("\nReturning to Main Bat-Menu"); return
         if structure:=Search(name,Warehouses,structure_type):structure.DisplayInfo(); break
-        else: print(f"\nNo {structure_type} found with the name '{name}' ({structure_type} might not exist).")
+        else: print(f"\nNo {structure_type} found with the name '{name.title()}' ({structure_type} might not exist).")
 
 def DisplayList(Warehouses,StructureType):
     filler="Warehouse" if StructureType=="Secondary Warehouse" else "Secondary Warehouse"
@@ -336,7 +336,7 @@ def DisplayList(Warehouses,StructureType):
         name=CancelInput(f"enter the name of the {add} {filler} to view it's chain of supply: ")
         if name=="cancel":return 
         if structure:=Search(name,Warehouses,filler):structure.DisplayList(); return
-        else: print(f"{name} was not found (this {filler} it might not exist)")
+        else: print(f"{name.title()} was not found (this {filler} it might not exist)")
 
 def Buy(Warehouses):
     print("Ordering settings...")
@@ -345,12 +345,12 @@ def Buy(Warehouses):
     while True:
         print("\nCities available:");[print(str(i+1)+")", Cities[i]) for i in range(len(Cities))]
         city=CancelInput("\nEnter the city in which you'd like to receive the order: ")
-        if city=="cancel":print("\nReturning to main menu");return 
-        elif city.title() in Cities:city.title(); break
+        if city=="cancel":print("\nReturning to main Bat-Menu");return 
+        elif city.title() in Cities:city=city.title(); break
         else: print("\nThe Batcomputer Cannot yet reach cities out of the country")
 
     while True:
-        amount=CancelInputInt("\nEnter the amount of lego pieces you want to buy: ")
+        amount=CancelInputInt("\nEnter the amount of lego pieces you'd like to buy: ")
         if amount==-1:return None
         elif amount is None:continue
         else:break
@@ -360,8 +360,8 @@ def Buy(Warehouses):
         [print(str(i+1)+")",StoreTypes[i]) for i in range(len(StoreTypes))]
         order=CancelInput("\nWhat type of lego pieces you'd like to obtain?: ")
         if order=="cancel": print("\nReturning to main menu");return 
-        elif order in StoreTypes: order=order.title(); break
-        else: print(f"No Store has '{order}' type of lego pieces available in their storage"); continue
+        elif order.title() in StoreTypes: order=order.title(); break
+        else: print(f"No Store has '{order.title()}' type of lego pieces available in their storage"); continue
 
     ST={"BestCityStore":None,       "BestStore":None,       "BestTime":float('inf'),        "Best2ndCityChoice":None,           "B2CC":float('inf'),
         "Best2ndChoice":None,       "B2C":float('inf'),     "Best3rdCityChoice":None,        "B3CC":float('inf'),               "Best3rdChoice":None,       
@@ -374,7 +374,7 @@ def Buy(Warehouses):
                 if store.inventory>=amount: # Sufficient Storage
                     if store.location==city: ST["BestCityStore"]=store #BestOption
                     elif store.ShipTime<ST["BestTime"]: ST["BestStore"]=store;  ST["BestTime"]=store.ShipTime #Remote Store 
-                    
+
                 SecChoiceInv=store.inventory+store.supplied_by.inventory
                 if SecChoiceInv>=amount: #Help from Secondary warehouse
                     if store.location==city and store.time<ST["B2CC"]: ST["Best2ndCityChoice"]=store;     ST["B2CC"]=store.time #Best 2nd option
@@ -385,7 +385,7 @@ def Buy(Warehouses):
                     ThirdChoiceTime=store.time+store.ShipTime+store.supplied_by.time
                     if store.location==city and ThirdChoiceTime<ST["B3CC"]: ST["Best3rdCityChoice"]=store;   ST["B3CC"]=ThirdChoiceTime #Best 3rd Option
                     elif ThirdChoiceTime<ST["B3C"]: ST["Best3rdChoice"]=store; ST["B3C"]=ThirdChoiceTime #Best remote 3rd option
-    
+
     WithdrawAndRestock(ST,amount,city,order)
 
 def WithdrawAndRestock(ST,amount,city,order):
@@ -430,8 +430,8 @@ def WithdrawAndRestock(ST,amount,city,order):
         receipt=f"Store: '{store.name}'\n Support 1: '{SecondaryWarehouse.name}'  Support 2: '{Warehouse.name}'"
         receipt+=f"\nAmount: {amount} Lego Pieces\n Order Type: '{order}'\n Shipping Time: {ST["B3C"]} Days\nPlace: '{city}'"
 
-    else:print("None of the Structures in the country are able to satisfy the current order, please try again later...")
-    print(receipt)
+    else:print("None of the Structures in the country are able to satisfy the current order, please try again later..."); return
+    print("----------receipt----------"); print(receipt);print("---------------------------")
 
 def MostSells(Warehouses):
     OnfireStore=Store("Example","Gotham",10,10,"mimimi",None,"Any",3,1)
