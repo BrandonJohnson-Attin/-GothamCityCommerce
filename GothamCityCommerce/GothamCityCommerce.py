@@ -1,3 +1,5 @@
+from rich.console import Console
+console=Console()
 class Structure: #Base Class for all structure
     def __init__(self,name,location,capacity,inventory):
         self.name=name
@@ -123,22 +125,23 @@ class Store(Structure): #Limit of stores per Secondary warehouse=15
                     self.supplied_by.WithdrawInventory(self.supplied_by.inventory)
             i+=1
 
-def main():
+def main():  
     PrincipalWarehouses=set() # set of principal warehouses in Gotham City, max limit=3 
-    print("\nThe Batcomputer Welcomes you to the Bat-secret Commerce Management System!\n")
+    console.print("\n[blue]The Batcomputer Welcomes you to the Bat-secret Commerce Management System![/blue]\n")
     while True: #Main Menu of operations
         try:
-            print("\nBat-Menu:\n1. Warehouse Administration\n2. Secondary Warehouse Administration\n3. Store Administration\n4. Buy Items\n5. Exit")
+            console.print("\n[bold purple]Bat-Menu[/bold purple]:\n[bold blue1]1. Warehouse Administration[/bold blue1]\n[bold bright_yellow]2. Secondary Warehouse Administration[/bold bright_yellow]")
+            console.print("[bold bright_green]3. Store Administration[/bold bright_green]\n[bold cyan1]4. Buy Items[/bold cyan1]\n[bold bright_red]5. Exit[/bold bright_red]")
             choice=int(input("Choose an option: ").strip())
             match choice:
                 case 1: Warehouse1And2SubMenu(PrincipalWarehouses,"Warehouse")
                 case 2: Warehouse1And2SubMenu(PrincipalWarehouses,"Secondary Warehouse")
                 case 3: StoreSubMenu(PrincipalWarehouses)
                 case 4: Buy(PrincipalWarehouses)
-                case 5: print("\nExiting Bat-Commerce Management System.Thank you and Goodbye!\n"); break 
-                case _: print("\nInvalid choice. Please select a valid option.")
+                case 5: console.print("\nExiting Bat-Commerce Management System.Thank you and Goodbye!\n", style="bold blue"); break 
+                case _: console.print("\nInvalid choice. Please select a valid option.", style="bold red")
         except ValueError:
-            print("\nInvalid input. Please enter a number corresponding to the options.")
+            console.print("\nInvalid input. Please enter a number corresponding to the options.",style="bold red")
 
 #Functions
 '''
