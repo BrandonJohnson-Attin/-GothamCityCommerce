@@ -7,8 +7,24 @@
 !.vscode/*.code-snippets
 !*.code-workspace
 
-#Virtual Environment
+# Virtual environments
 myenv/
+venv/
+env/
+.env/
+
+# Python compiled files
+*.py[cod]
+*.so
+*.egg
+*.egg-info
+dist/
+build/
+
+# IDE files
+.idea/
+*.swp
+*.swo
 
 # Built Visual Studio Code Extensions
 *.vsix
