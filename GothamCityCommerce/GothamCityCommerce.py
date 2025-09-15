@@ -17,11 +17,11 @@ class Structure:
         Inventory=(f"Inventory: {self.inventory}","bold Cyan")
         return name,Location,Capacity,Inventory
 
-    def WithdrawInventory(self,amount):
+    def WithdrawInventory(self,amount: int) -> bool:
         if amount<=self.inventory:self.inventory-=amount; return True
         else: return False
     
-    def Deposit(self,amount):
+    def Deposit(self,amount: int) -> int:
         if (self.inventory+amount)<=self.capacity:self.inventory+=amount; return self.inventory
         else: #In case the amount is larger than the instance capacity it will only deposit the amount needed and will return the amount that could not be added
             diff=self.capacity-self.inventory
@@ -47,9 +47,9 @@ class warehouse(Structure): #limit of warehouses=3
         if len(self.sec_wareh_chain)<5: self.sec_wareh_chain.add(SecondaryWarehouse)
         else: print("Limit of Secondary Warehouses reached for this Warehouse")
     
-    def WithdrawInventory(self, amount): return super().WithdrawInventory(amount)
+    def WithdrawInventory(self, amount: int): return super().WithdrawInventory(amount)
 
-    def Deposit(self,amount):return super().Deposit(amount)
+    def Deposit(self,amount: int):return super().Deposit(amount)
     
     def RemoveSecondaryWarehouse(self,Warehouse): self.sec_wareh_chain.remove(Warehouse)
 
@@ -160,7 +160,7 @@ Emojis: if the following pattern is seen :bat: it is a way to depict emojis in t
 '''
 
 #Functions
-def Warehouse1And2SubMenu(Warehouses,StructureType): #optimized menu for Warehouses and Secondary warehouse
+def Warehouse1And2SubMenu(Warehouses: set,StructureType: str): #optimized menu for Warehouses and Secondary warehouse
     console.print(f"\nLoading [bold red]{StructureType}[/bold red] Sub-Menu",style="bold purple")
     ProgressBar(2,f"Loading")
     message="in main Warehouse" if StructureType=="Secondary Warehouse" else ""
@@ -181,7 +181,7 @@ def Warehouse1And2SubMenu(Warehouses,StructureType): #optimized menu for Warehou
             console.print("\n:x: Invalid input. Please enter a number corresponding to the options.",style="bold red")
             continue
 
-def StoreSubMenu(Warehouse): #Menu for Stores
+def StoreSubMenu(Warehouse: set): #Menu for Stores
     console.print("\nLoading [bold red]Store[/bold red] Sub-Menu",style="bold purple")
     ProgressBar(2,"Loading")
     while True:
@@ -202,7 +202,7 @@ def StoreSubMenu(Warehouse): #Menu for Stores
             console.print("\n:x: Invalid input. Please enter a number corresponding to the options.",style="bold red")
             continue
 
-def Createstructure(StructureType,Warehouses,supplier=None): #Creates a structure variable that will contain most of the instance objects inside the super class's children
+def Createstructure(StructureType: str,Warehouses: set,supplier=None) -> Structure: #Creates a structure variable that will contain most of the instance objects inside the super class's children
     while True:
         name=CancelInput(f"\nEnter the Name of the {StructureType}: ")
         if name=="cancel": console.print("\nReturning to Main Bat-Menu :running:",style="bold blue");return
@@ -225,7 +225,7 @@ def Createstructure(StructureType,Warehouses,supplier=None): #Creates a structur
         else: break
     return Structure(name,Location,capacity,capacity)
 
-def CreateWarehouse(Warehouses):
+def CreateWarehouse(Warehouses: set) -> warehouse:   
     if len(Warehouses)==3:
         console.print("\nLimit of 3 Principal Warehouses reached in Chain of commerce. Cannot add more Warehouses.",style="bold red")
         return
@@ -245,7 +245,7 @@ def CreateWarehouse(Warehouses):
     ProgressBar(5,f"Creating")
     console.print(f"\nThe Warehouse {structure.name} was succesfully created :white_check_mark:", style="bold green1")
          
-def CreateSecondaryWareHouse(Warehouses): 
+def CreateSecondaryWareHouse(Warehouses: set)->SecondaryWarehouse: 
     if len(Warehouses)==0:
             console.print("\nNo Principal Warehouses exist. Please create a Principal Warehouse first.",style="bold red")
             return
@@ -268,7 +268,7 @@ def CreateSecondaryWareHouse(Warehouses):
     ProgressBar(5,"Creating")
     console.print(f"\nThe Secondary Warehouse {structure.name} was succesfully created in the Principal Warehouse {Warehouse.name} :white_check_mark:",style="bold green1")
     
-def CreateStore(Warehouses):
+def CreateStore(Warehouses: set)->Store:
     SecWarehouse=AskTosearch(Warehouses,"Secondary Warehouse") #Calls the function to look for the main secondary warehouse
     if not SecWarehouse:return 
     if len(SecWarehouse.StoreChain)==15:
@@ -296,7 +296,7 @@ def CreateStore(Warehouses):
     ProgressBar(5,"Creating")
     console.print(f"\nThe Store {structure.name} was succesfully created in the Secondary Warehouse {SecWarehouse.name} :white_check_mark:",style="bold green1")
 
-def Delete(Warehouses,StructureType): #optimized function that allows to be used in all structures
+def Delete(Warehouses: set,StructureType: str): #optimized function that allows to be used in all structures
     console.print(":wastebasket: [bold red]Deletion Process:[/bold red] You can type 'cancel' to exit.")
     while True:
         name=CancelInput(f"\nEnter the name of the {StructureType} you wish to remove: ")
@@ -314,7 +314,7 @@ def Delete(Warehouses,StructureType): #optimized function that allows to be used
             console.print(f"\nThe {StructureType} of name {name.title()} was succesfully removed :white_check_mark:",style="bold green1"); return
         else:console.print(f"\nNo [bold red]{StructureType}[/bold red] found with the name [bold red]'{name.title()}'[/bold red] ([bold red]{StructureType}[/bold red] Might not exist)."); continue
 
-def Buy(Warehouses):
+def Buy(Warehouses:set):
     console.print("\n[bold purple]Ordering Process[/bold purple]. You can type 'cancel' at any prompt to exit the process.")
     console.print("\nOrdering settings... :computer:", style="bold grey58")
     
@@ -362,7 +362,7 @@ def Buy(Warehouses):
 
     WithdrawAndRestock(ST,amount,city,order) #2nd part (Transaction)
 
-def WithdrawAndRestock(ST,amount,city,order): #Will analyze all the Dict Options in order of Importance, will make the transaction, restock the sec Warehouse and store and generate a receipt
+def WithdrawAndRestock(ST: dict,amount: int,city: str,order: str): #Will analyze all the Dict Options in order of Importance, will make the transaction, restock the sec Warehouse and store and generate a receipt
     #1st Options, No need of support from the Secondary Warehouse
     if ST["BestCityStore"] is not None:       
         ST["BestCityStore"].WithdrawInventory(amount);      ST["BestCityStore"].Restock();       ST["BestCityStore"].sells+=1
@@ -419,11 +419,11 @@ def WithdrawAndRestock(ST,amount,city,order): #Will analyze all the Dict Options
     print();console.print(table)
     console.print("\nThe Transaction was succesful :white_check_mark:!",style="bold green1")
 
-def ProgressBar(Time,Description):
+def ProgressBar(Time: int,Description: str):
     for _ in track(range(Time),description=Description):
         sleep(1)    
 
-def DisplayInfo(Warehouses,structure_type):
+def DisplayInfo(Warehouses: set,structure_type: str):
     print("You can type 'cancel to exit the process")
     while True:
         name=CancelInput(f"\nEnter the name of the {structure_type} you wish to view: ")
@@ -431,7 +431,7 @@ def DisplayInfo(Warehouses,structure_type):
         if structure:=Search(name,Warehouses,structure_type):structure.DisplayInfo(); break
         else: console.print(f"\nNo [bold red]{structure_type}[/bold red] found with the name [bold red]'{name.title()}'[/bold red] ([bold red]{structure_type}[/bold red] Might not exist)."); continue
 
-def DisplayList(Warehouses,StructureType):
+def DisplayList(Warehouses: set,StructureType: str):
     filler="Warehouse" if StructureType=="Secondary Warehouse" else "Secondary Warehouse"
     add="Principal" if StructureType=="Secondary Warehouse" else ""
     print("You can type 'cancel to exit the process")
@@ -441,7 +441,7 @@ def DisplayList(Warehouses,StructureType):
         if structure:=Search(name,Warehouses,filler):structure.DisplayList(); return
         else: console.print(f"\nNo [bold red]{filler}[/bold red] found with the name [bold red]'{name.title()}'[/bold red] ([bold red]{filler}[/bold red] Might not exist)."); continue
 
-def MostSells(Warehouses):
+def MostSells(Warehouses: set):
     OnfireStore=Store("Example","Gotham",10,10,"mimimi",None,"Any",3,1)
     for warehouse in Warehouses:
         for sec in warehouse.sec_wareh_chain:
@@ -450,9 +450,9 @@ def MostSells(Warehouses):
     if OnfireStore.name!="Example":
         print();    ProgressBar(2,"Searching")
         console.print(f"\nThe Store [bold green1]{OnfireStore.name}[/bold green1] is the one with most sells in the country with a total of [bold green1]{OnfireStore.sells} sells[/bold green1] :dollar:")
-    else: console.print("No sells made yet :thumbs_down:",style="bold red")
+    else: console.print("\nNo sells made yet :thumbs_down:",style="bold red")
 
-def AskField(StructureType):  #Isolated questions that allow to be reused in other parts of this program
+def AskField(StructureType: str):  #Isolated questions that allow to be reused in other parts of this program
     filler="Principal Warehouse" if StructureType=="Secondary Warehouse" else "Store" #REVIEW THIS  
     while True:
         manager=CancelInput(f"\nEnter the Manager of the {StructureType}: ")
@@ -468,7 +468,7 @@ def AskField(StructureType):  #Isolated questions that allow to be reused in oth
 
     return manager,time
 
-def AskTosearch(Warehouses,StructureType): #Gets the name of the structure type in question and later searches it
+def AskTosearch(Warehouses: set,StructureType: str): #Gets the name of the structure type in question and later searches it
     filler="Secondary Warehouse" if StructureType=="Warehouse" else "Store"
     while True:
         name=CancelInput(f"\nEnter the {StructureType}'s name that will supply the Items to the new {filler}: ")
@@ -476,12 +476,12 @@ def AskTosearch(Warehouses,StructureType): #Gets the name of the structure type 
         if structure:=Search(name,Warehouses,StructureType):return structure
         else: console.print(f"\nThe [bold red]{StructureType} {name}[/bold red] was [bold red]not found[/bold red] ([bold red]{StructureType}[/bold red] Might not exist, please create it)")
 
-def CancelInput(message): #Allows the user to cancel the process in case of an incident or regret
+def CancelInput(message: str) ->str: #Allows the user to cancel the process in case of an incident or regret
     response=input(message).lower().strip()
     if response=="cancel":return "cancel"
     else: return response.capitalize()
 
-def CancelInputInt(message): #Allows the user to cancel the process in case of an incident or regret while also validating int inputs
+def CancelInputInt(message: str)->int: #Allows the user to cancel the process in case of an incident or regret while also validating int inputs
     response=input(message).lower().strip()
     if response=="cancel":return -1
     elif not response.isdigit() or int(response)<0:
@@ -489,7 +489,7 @@ def CancelInputInt(message): #Allows the user to cancel the process in case of a
         return None
     else: return int(response)
 
-def TF_City_StoreType(CityMode,message,Buy): #contains a list of available locations in the country aswell as the important storetypes, validates user input and returns it 
+def TF_City_StoreType(CityMode: bool,message: str,Buy: bool)->str: #contains a list of available locations in the country aswell as the important storetypes, validates user input and returns it 
     Cities=[("Gotham City","bold grey58"),("Bludhaven","bold blue1"),("Metropolis","bold red"),("Central City","bold dark_orange"),("Atlantis","bold yellow1"),("Keystone City","bold green1"),
             ("Star City","bold dark_cyan"),("Coast City","bold light_yellow3"),("Fawcett City","bold purple"),("Gateway City","bold cyan1"),("Ivy Town","bold hot_pink"),("Smallville","bold orchid"),
             ("National City","bold magenta3"),("Midway City","bold dark_turquoise"),("Themyscira","bold dark_red"),("Happy Harbor","bold aquamarine1"),("Blue Vally","bold pale_turquoise1"),
@@ -522,7 +522,7 @@ def TF_City_StoreType(CityMode,message,Buy): #contains a list of available locat
             else:Error=f"Do not know the Store Type [bold red]'{Field.title()}'[/bold red]. the Bat-computer is unsure of it's relevance in keeping Gotham City or the country safe, Please Register a Better Store"
             console.print(f"\n{Error}")
 
-def FormatList(header,Arr):
+def FormatList(header: str,Arr: list):
     print()
     List=Table(Column(header=header,justify="center"),show_lines=True)
     if Arr:
@@ -531,7 +531,7 @@ def FormatList(header,Arr):
     else: List.add_row(Text("None",style="bold red1"))
     console.print(List)
 
-def NameCheck(name): #Validate each of the name's structure, only accepting the input when the variable's length is between 4 and 10,
+def NameCheck(name: str)->bool: #Validate each of the name's structure, only accepting the input when the variable's length is between 4 and 10,
     Dcount=0; Scount=0              #with a maximum of 1 special character and 3 digits
     for char in name:
         if char.isdigit(): Dcount+=1
@@ -542,7 +542,7 @@ def NameCheck(name): #Validate each of the name's structure, only accepting the 
         console.print(":x: Invalid Name. Name should be 4-10 characters long, with at most 3 digits and 1 special character, and no spaces.", style="bold red")
         return False
 
-def CheckString(Examine): #Validates strings that are not prompted as Structures names, like Location, Owner and Manager
+def CheckString(Examine: str)->bool: #Validates strings that are not prompted as Structures names, like Location, Owner and Manager
     if Examine=="":
         console.print(":x: This Field cannot be empty. Please enter a valid input.",style="bold red")
         return False
@@ -552,7 +552,7 @@ def CheckString(Examine): #Validates strings that are not prompted as Structures
             return False
     return True
 
-def Search(name,structures,StructureType): #Versatile Function that allows to search all structures //made to replace distinct search functions
+def Search(name: str,structures: set,StructureType: str): #Versatile Function that allows to search all structures //made to replace distinct search functions
     for warehouse in structures:
         if StructureType=="Warehouse":
             if warehouse.name==name.capitalize(): return warehouse
