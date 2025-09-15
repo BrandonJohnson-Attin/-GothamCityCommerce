@@ -7,6 +7,9 @@
 !.vscode/*.code-snippets
 !*.code-workspace
 
+#Virtual Environment
+myenv/
+
 # Built Visual Studio Code Extensions
 *.vsix
 
