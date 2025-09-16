@@ -338,7 +338,7 @@ def Buy(Warehouses:set):
     will go through each one of the stores in all Secondary warehouses and all Principal Warehouses analizing the stores based on its current inventory.
     With the help of a Dictionary it will categorize it into Best [Options, 2nd Options, 3rd options] and simultaneously divide it into Local and Foreign Stores, 
     The Local stores will always be considered first in order to do the transaction, the foreign Stores will be considered last. 
-    A local store is denominated like that if the user's City input is the same as the location of the house. it will then pass the location, the amount wanted and
+    A local store is denominated like that if the user's City input is the same as the location of the store. it will then pass the location, the amount wanted and
     the Dictionary to the Function WithdrawAndRestock to go through the transaction  
     '''
     for warehouse in Warehouses:
