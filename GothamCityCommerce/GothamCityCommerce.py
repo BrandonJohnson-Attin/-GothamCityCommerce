@@ -131,7 +131,7 @@ def main():
     PrincipalWarehouses=set() # set of principal warehouses in Gotham City, max limit=3 
     console.print("\nThe Batcomputer Welcomes you to the Bat-Commerce Management System!\n",style="bold blue")
     console.print("\nLoading the program it will only take a couple seconds...",style="bold blue")
-    ProgressBar(5,"Loading")
+    print(); ProgressBar(5,"Loading")
     while True: #Main Menu of operations
         try:
             console.print("\n[bold grey58]Bat-Menu[/bold grey58] :bat::\n[bold blue1]1. Warehouse Administration[/bold blue1] :castle:\n[bold bright_yellow]2. Secondary Warehouse Administration[/bold bright_yellow] :office:")
@@ -479,8 +479,8 @@ def AskTosearch(Warehouses: set,StructureType: str): #Gets the name of the struc
 def CancelInput(message: str) ->str: #Allows the user to cancel the process in case of an incident or regret
     response=input(message).lower().strip()
     if response=="cancel":return "cancel"
-    else: return response.capitalize()
-
+    else: return response.title()
+    
 def CancelInputInt(message: str)->int: #Allows the user to cancel the process in case of an incident or regret while also validating int inputs
     response=input(message).lower().strip()
     if response=="cancel":return -1
@@ -555,14 +555,14 @@ def CheckString(Examine: str)->bool: #Validates strings that are not prompted as
 def Search(name: str,structures: set,StructureType: str): #Versatile Function that allows to search all structures //made to replace distinct search functions
     for warehouse in structures:
         if StructureType=="Warehouse":
-            if warehouse.name==name.capitalize(): return warehouse
+            if warehouse.name==name.title(): return warehouse
         elif StructureType=="Secondary Warehouse" or StructureType=="Store":
             for SecWarehouse in warehouse.sec_wareh_chain:
                 if StructureType=="Secondary Warehouse":
-                    if SecWarehouse.name==name.capitalize():return SecWarehouse
+                    if SecWarehouse.name==name.title():return SecWarehouse
                 if StructureType=="Store":
                     for Store in SecWarehouse.StoreChain:
-                        if name.capitalize()==Store.name:return Store
+                        if name.title()==Store.name:return Store
     return None
 
 if __name__=="__main__":
