@@ -1,6 +1,5 @@
 import pytest
 from GothamCityCommerce import CancelInput, CancelInputInt, NameCheck, CheckString
-from unittest.mock import patch
 
 def test_CancelInput(monkeypatch):
     monkeypatch.setattr('builtins.input',lambda _:"cancel")

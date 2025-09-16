@@ -1,6 +1,9 @@
 # <Center>🦇 Gotham City Commerce 🦇 </Center>
 ## Description
-A DC Comics-Batman themed **Supply chain and inventory management System**. That adapts the workflow of **real life Stores and Supermarkets to the DC Comics Universe**. The system manages a Supply chain (that could be located in multiples cities of the DC Universe) of Principal Warehouses, Secondary warehouses and Stores to allow the user (Batman) to register and create the structures listed above, aswell to delete them and buy Lego pieces from a determined store. It Has interactive menus and an improved text display, that helps Batman with the visualization of each step needed in order to perform the tasks desired. 
+A DC Comics-Batman themed **Supply chain and inventory management System**. That adapts the workflow of **real life Stores and Supermarkets to the DC Comics Universe**. The system manages a Supply chain (that could be located in multiples cities of the DC Universe) of Principal Warehouses, Secondary warehouses and Stores to allow the user (Batman) to register and create the structures listed above, aswell to delete them and buy Lego pieces from a determined store. It Has interactive menus, progress bars and an improved text display, that helps Batman with the visualization of each step needed in order to perform the tasks desired. 
+
+**User Interface example**
+![alt text](screenshots/UI.png)
 
 ## Features
 - **Structure Management:** Create and Delete Principal Warehouses, Secondary Warehouses and Stores
@@ -163,9 +166,95 @@ def WithdrawAndRestock(ST: dict,amount: int,city: str,order: str): #Will analyze
         table.add_row(Text(label,style=color))
     print();console.print(table)      
 ```
-These are just a few of the Examples from the actual code that show the process of transaction, the first if block contains the Best Local City to make the transaction, while the Elif block contains a store that needs the help of a secondary warehouse, as the order is too big for the store to handle it all by itself. And at the end the process which formats the receipt is shown 
- 
+These are just a few of the Examples from the actual code that show the process of transaction, the first if block contains the Best Local City to make the transaction, while the Elif block contains a store that needs the help of a secondary warehouse, as the order is too big for the store to handle it all by itself. And at the end, the process which formats the receipt is shown
+
+**resulting in the following output**
+![alt text](screenshots/ReceiptGeneration.jpg)
+
 ##### **List and Info Display type functions**
 
-their sole job is to display the info of a determined structure or a set of structures generally formatting it into a table, implemented with the help of Python's **Rich library** 
+their sole job is to display the info of a determined structure or a set of structures generally formatting it into a table, implemented with the help of Python's **Rich library**. Depending on the case and where the structure is located wether it is located at surface level or not, it will look for a certain structure and show its info
 
+![alt text](screenshots/InfoTable.jpg)
+
+Or on the flip side if the user decided to view a list, Batman will view the following
+
+![alt text](screenshots/ListTable.jpg)
+
+#### Other UI examples
+**Cities**
+
+![alt text](screenshots/CityTable.jpg)
+
+**Store Types**
+
+![example](screenshots/StoreTypeTable.jpg)
+
+
+#### Input Validation
+Various Functions were implemented for this purpose. It's implementation was necessary in order to avoid crashes and errors that can occurr When performing math operations. these functions can also guide the user into providing the right datatype or response. We can categorize the functions CancelInput and CancelInputint as input validations, although other functions do it more thouroughly, these functions were implemented to let the user cancel a process when desired, that way if Batman made a mistake he can always exit the process.
+
+#### Design Choices
+
+- **Sets** were chosen over **lists** because they promote **Uniqueness**
+
+- **Rich Library** was used to enhance **visualization** and make it more appealing through texts, messages and emojis
+
+- **Classes** like Secondary warehouse and store have an atribute called **Supplied_by** which is a reference to it's supplier, this provides an easier connection between all the structures helping the programmer **access to the supplier and its methods at any given moment** making the delete and transaction processes easier and simpler
+
+### Test_GothamCityCommerce.py
+this file was implemented to test some of the Input validation functions. It contains 4 Functions testing CancelInput, CancelInputInt, NameCheck and CheckString, because two of these functions prompted user for input, I had to set atributes before hand in those specific cases. To run the tests the pytest Library was implemented 
+
+## Installation
+Clone the repository and navigate to project directory
+```bash
+#Cloner repository
+git clone <FutureUrl>
+cd GothamCityCommerce
+```
+
+## Create Virtual Environment
+**Note:** Create it from cmd/Command prompt if Powershell does not let you 
+```
+python -m venv myenv  
+myenv\Scripts\activate
+```
+
+## Dependencies
+- Python 3.6 version or higher
+- Rich Library 13.0.0 or higher
+- Pytest library 
+
+Versions I used:
+- python 3.12.3
+- Rich Library 14.1.0
+- pytest 8.4.2
+
+## Install dependencies
+```
+pip install -r requirements.txt
+```
+or if you'd like to install it yourself
+```
+pip install rich
+pip install pytest
+```
+**Note:** if using vscode sometimes intellisense does not recognize the libraries even though they are installed in the virtual environment, despite of this the code will run just fine 
+## Run Application
+In the terminal type this
+```
+python GothamCityCommerce.py
+```
+
+## Run test
+
+In the terminal try any of these alternatives
+```cmd
+pytest test_GothamCityCommerce.py
+```
+```
+pytest test_GothamCityCommerce.py -v
+```
+```
+python -m pytest test_GothamCityCommerce.py
+```
