@@ -536,10 +536,9 @@ def NameCheck(name: str)->bool: #Validate each of the name's structure, only acc
     for char in name:
         if char.isdigit(): Dcount+=1
         if not char.isalnum() and not char.isspace(): Scount+=1
-        if char.isspace(): console.print ("[bold red]Spaces [/bold red]are not allowed between names"); return False
-    if Dcount<=3 and Scount<=1 and 10>=len(name)>3: return True
+    if Dcount<=3 and Scount<=1 and 30>=len(name)>3: return True
     else:
-        console.print(":x: Invalid Name. Name should be 4-10 characters long, with at most 3 digits and 1 special character, and no spaces.", style="bold red")
+        console.print(":x: Invalid Name. Name should be 4-30 characters long, with at most 3 digits and 1 special character.", style="bold red")
         return False
 
 def CheckString(Examine: str)->bool: #Validates strings that are not prompted as Structures names, like Location, Owner and Manager
