@@ -5,6 +5,8 @@ A DC Comics-Batman themed **Supply chain and inventory management System**. That
 **User Interface example**
 ![alt text](screenshots/UI.png)
 
+**Video of Code Execution**  
+you can find it in: [Gotham City Commerce](https://youtu.be/4tX6bxCoMdE)
 ## Features
 - **Structure Management:** Create and Delete Principal Warehouses, Secondary Warehouses and Stores
 
